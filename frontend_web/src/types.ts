@@ -40,6 +40,7 @@ export interface Usuario {
   foto?: string;
   biografia?: string;
   fotoPortada?: string;
+  foto_portada?: string;
   sitioWeb?: string;
   redesSociales?: UserSocials;
   privacidad?: UserPrivacyConfig;
@@ -161,6 +162,7 @@ export interface Evento {
   vacantesVoluntarios?: number;
   vacantesBeneficiarios?: number;
   ayudaOfrecida?: string;
+  publicoObjetivo?: 'voluntarios' | 'beneficiarios' | 'ambos';
   barrio?: string;
   localidad?: string;
   ciudad?: string;
@@ -187,6 +189,7 @@ export interface Postulacion {
   usuarioTelefono?: string;
   tipoPostulacion: 'voluntario' | 'beneficiario';
   estadoPostulacion: 'pendiente' | 'aprobado' | 'rechazado' | 'confirmado' | 'cancelado';
+  estado?: 'pendiente' | 'aprobado' | 'rechazado' | 'confirmado' | 'cancelado' | string;
   fechaPostulacion: string;
   fechaAprobacion?: string;
   fechaConfirmacion?: string;
@@ -222,6 +225,13 @@ export interface DonacionObjeto {
   descripcion: string;
   cantidad: number;
   donacionId: string;
+}
+
+export interface DonacionCompleta extends Donacion {
+  organizacionNombre?: string;
+  usuarioNombre?: string;
+  monetaria?: DonacionMonetaria;
+  objeto?: DonacionObjeto;
 }
 
 export interface Categoria {

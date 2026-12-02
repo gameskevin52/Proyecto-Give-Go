@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Give&amp;Go - Manual Técnico, Arquitectura y Guía de Calidad (QA)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fef2f2',
+              100: '#fee2e2',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+              800: '#991b1b',
+              900: '#7f1d1d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Panzoom CDN para permitir arrastrar y hacer zoom a los diagramas -->
+  <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+
+  <!-- Mermaid.js para diagramas interactivos -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      securityLevel: 'loose',
+      themeVariables: {
+        primaryColor: '#fee2e2',
+        primaryTextColor: '#991b1b',
+        primaryBorderColor: '#ef4444',
+        lineColor: '#475569',
+        secondaryColor: '#f1f5f9',
+        tertiaryColor: '#ffffff',
+        fontSize: '15px',
+        fontFamily: 'Plus Jakarta Sans, sans-serif'
+      }
+    });
+  </script>
+
+  <!-- Google Fonts & Prism Code Highlighting -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #FFFFFF; font-size: 11pt; }
+      .page-break { page-break-before: always; }
+      .shadow-sm, .shadow-md, .shadow-xl { box-shadow: none !important; }
+      nav, aside { display: none !important; }
+      main { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
+    .diagram-container {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      min-height: 380px;
+      touch-action: none;
+    }
+    .diagram-container:active {
+      cursor: grabbing;
+    }
+    .diagram-viewport {
+      display: inline-block;
+      min-width: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+    }
+    .diagram-viewport svg {
+      max-width: none !important;
+      height: auto !important;
+      min-width: 800px;
+    }
+    .badge-get { background-color: #0284c7; color: white; }
+    .badge-post { background-color: #16a34a; color: white; }
+    .badge-put { background-color: #d97706; color: white; }
+    .badge-delete { background-color: #dc2626; color: white; }
+  </style>
+</head>
+<body class="selection:bg-red-500 selection:text-white">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-red-500 flex items-center justify-center text-white font-black text-xl shadow-md shadow-red-200">
+          G&amp;G
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Give&amp;Go - Manual Técnico y Guía de Calidad (QA)</h1>
+          <p class="text-xs text-slate-500 font-medium">Arquitectura Full-Stack (Puerto 3000) • Mapa Social GPS • Catálogo REST • Pruebas Paso a Paso</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <button onclick="window.print()" class="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition-all cursor-pointer">
+          <svg class="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Exportar / Imprimir PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+
+    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <aside class="w-full lg:w-72 flex-shrink-0 no-print">
+      <div class="sticky top-24 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tabla de Contenidos</h2>
+        <nav class="space-y-1 text-sm font-medium">
+          <a href="#vision-general" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-red-500 mr-3"></span>1. Visión General y Roles
+          </a>
+          <a href="#como-iniciar" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-orange-500 mr-3"></span>2. Ejecución y Variables (.env)
+          </a>
+          <a href="#flujo-comunicacion" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-yellow-500 mr-3"></span>3. Arquitectura y Diagrama Zoom
+          </a>
+          <a href="#catalogo-apis" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-teal-500 mr-3"></span>4. Catálogo Completo de APIs
+          </a>
+          <a href="#database" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-cyan-500 mr-3"></span>5. Módulo /database (MySQL)
+          </a>
+          <a href="#backend" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 mr-3"></span>6. Módulo /backend (Express + TS)
+          </a>
+          <a href="#frontend-web" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-blue-500 mr-3"></span>7. Módulo /frontend_web (React)
+          </a>
+          <a href="#frontend-mobile" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 mr-3"></span>8. Módulo /frontend_mobile (Expo)
+          </a>
+          <a href="#caso-donacion" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-rose-500 mr-3"></span>9. Caso Real: Flujo de Donación
+          </a>
+          <a href="#seguridad-auth" class="flex items-center px-3 py-2 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-lg transition">
+            <span class="w-2 h-2 rounded-full bg-purple-500 mr-3"></span>10. Seguridad y Matriz RBAC
+          </a>
+          <a href="#calidad-qa" class="flex items-center px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg transition font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 mr-3"></span>11. Pruebas QA Paso a Paso
+          </a>
+        </nav>
+
+        <div class="pt-4 border-t border-slate-100">
+          <div class="p-3 bg-slate-50 rounded-xl text-xs text-slate-500">
+            <strong>Stack Actualizado:</strong>
+            <div class="mt-2 flex flex-wrap gap-1">
+              <span class="px-2 py-0.5 bg-cyan-100 text-cyan-800 rounded font-semibold">MySQL 8 / XAMPP</span>
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold">Express 4.21 + TS</span>
+              <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-semibold">React 18 + Vite 5.4</span>
+              <span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded font-semibold">Expo ~52 / RN 0.76</span>
+              <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-semibold">Leaflet + GPS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="w-full lg:flex-1 space-y-12">
+
+      <!-- SECCIÓN 1: HERO -->
+      <section id="vision-general" class="bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 text-white rounded-3xl p-8 lg:p-12 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <span class="inline-flex items-center px-3 py-1 text-xs font-bold tracking-widest text-red-300 uppercase bg-red-900/60 rounded-full border border-red-500/30">
+            Arquitectura de Software v2.1 • Pre-Despliegue QA
+          </span>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            Plataforma Solidaria <span class="text-red-400">Give&amp;Go</span>
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Ecosistema unificado para gestionar convocatorias solidarias, donaciones monetarias y en especie, postulaciones diferenciadas de voluntarios y beneficiarios, verificación de organizaciones, mapa interactivo geolocalizado por rol y auditoría integral.
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10">
+              <div class="text-2xl font-black text-white">4 Roles</div>
+              <div class="text-xs text-slate-300">Admin, Organización, Voluntario, Beneficiario</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10">
+              <div class="text-2xl font-black text-white">2 Clientes</div>
+              <div class="text-xs text-slate-300">Web SPA + App Móvil Expo 52</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10">
+              <div class="text-2xl font-black text-white">+40 Rutas</div>
+              <div class="text-xs text-slate-300">9 módulos REST + JWT + RBAC</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10">
+              <div class="text-2xl font-black text-white">Puerto 3000</div>
+              <div class="text-xs text-slate-300">MySQL giveandgo_v2 + Fallback JSON</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: GUÍA DE EJECUCIÓN Y .ENV -->
+      <section id="como-iniciar" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center font-bold">2</div>
+          <h3 class="text-2xl font-bold text-slate-900">Guía de Puesta en Marcha y Variables (.env)</h3>
+        </div>
+
+        <p class="text-slate-600 text-sm leading-relaxed">
+          El proyecto unifica el servidor <strong>Backend API</strong> y el cliente <strong>Frontend Web</strong> en un mismo proceso sobre el puerto <code>3000</code> (Express + middleware de Vite en desarrollo), mientras que la aplicación móvil se ejecuta de forma independiente con Expo.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- PASO 1 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2 py-1 text-xs font-bold text-cyan-700 bg-cyan-100 rounded-md mb-2">Paso 1: MySQL (XAMPP)</span>
+              <h4 class="font-bold text-slate-900 mb-2">1. Base de Datos</h4>
+              <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside">
+                <li>Abre <strong>XAMPP Control Panel</strong> e inicia <strong>Apache</strong> y <strong>MySQL</strong>.</li>
+                <li>Entra a <code class="bg-slate-200 px-1 py-0.5 rounded text-slate-800">http://localhost/phpmyadmin</code>.</li>
+                <li>Crea la base de datos: <code class="bg-slate-200 px-1 py-0.5 rounded text-slate-800 font-semibold">giveandgo_v2</code>.</li>
+                <li>Importa <code class="bg-slate-200 px-1 py-0.5 rounded text-slate-800">database/giveandgo_full_xampp.sql</code> (el backend también aplica migraciones automáticas como <code>publico_objetivo</code> al arrancar).</li>
+              </ol>
+            </div>
+            <div class="mt-4 p-2.5 bg-white rounded-lg border border-slate-200 text-xs text-slate-500 font-mono">
+              BD: giveandgo_v2 | Puerto: 3306
+            </div>
+          </div>
+
+          <!-- PASO 2 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2 py-1 text-xs font-bold text-emerald-700 bg-emerald-100 rounded-md mb-2">Paso 2: Servidor Full-Stack</span>
+              <h4 class="font-bold text-slate-900 mb-2">2. Web + Backend API</h4>
+              <p class="text-xs text-slate-600 mb-2">Desde la <strong>raíz</strong> del proyecto:</p>
+              <pre class="bg-slate-900 text-emerald-400 p-3 rounded-xl text-xs overflow-x-auto"><code>npm install
+npm run dev</code></pre>
+              <p class="text-[11px] text-slate-500 mt-2">En modo producción:</p>
+              <pre class="bg-slate-900 text-amber-300 p-2.5 rounded-xl text-xs overflow-x-auto mt-1"><code>npm run build
+npm run start</code></pre>
+            </div>
+            <div class="mt-4 p-2.5 bg-white rounded-lg border border-slate-200 text-xs text-slate-500 font-mono">
+              Web: :3000 | API: :3000/api
+            </div>
+          </div>
+
+          <!-- PASO 3 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2 py-1 text-xs font-bold text-indigo-700 bg-indigo-100 rounded-md mb-2">Paso 3: App Móvil</span>
+              <h4 class="font-bold text-slate-900 mb-2">3. Frontend Móvil (Expo 52)</h4>
+              <p class="text-xs text-slate-600 mb-2">Instala dependencias (incluye <code>expo-location</code> para GPS) y arranca Metro:</p>
+              <pre class="bg-slate-900 text-indigo-300 p-3 rounded-xl text-xs overflow-x-auto"><code>cd frontend_mobile
+npm install
+npx expo start</code></pre>
+              <p class="text-[11px] text-slate-500 mt-2">También disponible desde raíz con <code>npm run mobile</code>.</p>
+            </div>
+            <div class="mt-4 p-2.5 bg-white rounded-lg border border-slate-200 text-xs text-slate-500 font-mono">
+              Expo Go / Android Emulator / iOS
+            </div>
+          </div>
+        </div>
+
+        <!-- VARIABLES DE ENTORNO -->
+        <div class="mt-8 pt-6 border-t border-slate-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-base font-bold text-slate-900 flex items-center">
+                <span class="w-3 h-3 rounded-full bg-amber-500 mr-2"></span>
+                Archivo de Variables de Entorno (<code class="text-xs bg-slate-100 px-2 py-0.5 rounded text-amber-700 font-mono">.env</code> / <code class="text-xs bg-slate-100 px-2 py-0.5 rounded text-amber-700 font-mono">backend/.env</code>)
+              </h4>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Plantilla alineada con <code>.env.example</code> y <code>backend/.env.example</code>. Reemplaza los valores sensibles antes de pasar a producción.
+              </p>
+            </div>
+            <button id="copy-env-btn" onclick="copyEnvTemplate()" class="inline-flex items-center px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 mr-1.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="copy-env-label">Copiar plantilla .env</span>
+            </button>
+          </div>
+
+          <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden shadow-inner">
+            <div class="bg-slate-900/80 px-4 py-2 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+              <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>.env.example</span>
+              <span class="text-[11px] text-slate-500">Configuración Unificada Puerto 3000</span>
+            </div>
+            <pre class="p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed"><code># Servidor Full-Stack (Backend + Frontend Web)
+PORT=3000
+NODE_ENV=development
+JWT_SECRET=&lt;tu_clave_secreta_jwt_segura&gt;
+JWT_EXPIRES_IN=24h
+
+# Base de Datos MySQL (XAMPP / Producción)
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=giveandgo_v2
+
+# Cliente Web y Correo SMTP (Recuperación de contraseña)
+VITE_API_URL=http://localhost:3000/api
+FRONTEND_URL=http://localhost:3000
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=&lt;correo_soporte_smtp&gt;
+SMTP_PASS=&lt;app_password_smtp&gt;
+EMAIL_FROM="Give&amp;Go Soporte &lt;soporte@tudominio.com&gt;"</code></pre>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+                <tr>
+                  <th class="p-3">Variable</th>
+                  <th class="p-3">Valor por Defecto</th>
+                  <th class="p-3">Propósito</th>
+                  <th class="p-3">Capa</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-medium text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">PORT</td>
+                  <td class="p-3 font-mono text-amber-600">3000</td>
+                  <td class="p-3">Puerto único donde Express sirve tanto la API REST (<code>/api/*</code>) como el Frontend Web.</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Backend / Web</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">NODE_ENV</td>
+                  <td class="p-3 font-mono text-emerald-600">development</td>
+                  <td class="p-3">En <code>development</code> monta <code>vite.middlewares</code>; en <code>production</code> sirve el bundle estático <code>/dist</code>.</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Backend</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">JWT_SECRET / JWT_EXPIRES_IN</td>
+                  <td class="p-3 font-mono text-rose-600">24h</td>
+                  <td class="p-3">Firma criptográfica y expiración de los tokens Bearer JWT usados por Web y Móvil.</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Seguridad</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">DB_HOST / DB_PORT / DB_NAME</td>
+                  <td class="p-3 font-mono text-cyan-600">localhost:3306 / giveandgo_v2</td>
+                  <td class="p-3">Conexión al esquema MySQL. Si MySQL no está disponible, <code>db.ts</code> conmuta limpiamente al respaldo JSON.</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-semibold">Base de Datos</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">VITE_API_URL / FRONTEND_URL</td>
+                  <td class="p-3 font-mono text-blue-600">http://localhost:3000/api</td>
+                  <td class="p-3">URL base de API en Web y enlace base para correos de restablecimiento de contraseña.</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Web / Email</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">SMTP_HOST / USER / PASS</td>
+                  <td class="p-3 font-mono text-slate-500">smtp.gmail.com:465</td>
+                  <td class="p-3">Credenciales para envío real de correos transaccionales desde <code>emailService.ts</code>.</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Notificaciones</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: DIAGRAMA ARQUITECTURA -->
+      <section id="flujo-comunicacion" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center font-bold">3</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Arquitectura Actual del Sistema (Diagrama Interactivo)</h3>
+            <p class="text-xs text-slate-500">Usa la rueda del ratón, arrastra o presiona los botones de Zoom para inspeccionar cada capa.</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-inner space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-400 flex items-center">
+              <span class="w-2 h-2 rounded-full bg-red-500 mr-2 animate-pulse"></span> Diagrama 1: Flujo Full-Stack Give&amp;Go v2.1
+            </span>
+            <div class="flex items-center space-x-1">
+              <button onclick="zoomIn('diagram1')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-bold border border-slate-700 cursor-pointer">+ Zoom In</button>
+              <button onclick="zoomOut('diagram1')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-bold border border-slate-700 cursor-pointer">- Zoom Out</button>
+              <button onclick="resetZoom('diagram1')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-bold border border-slate-700 cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <div id="container-diagram1" class="diagram-container bg-slate-950/60 rounded-xl p-4 flex items-center justify-center">
+            <div id="viewport-diagram1" class="diagram-viewport">
+              <div class="mermaid text-center">
+                graph TD
+                  subgraph CLIENTES["CAPA DE CLIENTES (FRONTEND)"]
+                    Web["FRONTEND WEB (Puerto 3000)<br/>React 18 + Vite 5.4 + Tailwind CSS<br/>• services/db.ts (fetch + Bearer JWT)<br/>• Leaflet Map + Geolocation API<br/>• Recharts + jsPDF Export"]
+                    Mobile["FRONTEND MOVIL (Expo 52)<br/>React Native 0.76.7 + TypeScript<br/>• apiClient (Axios + AsyncStorage JWT)<br/>• expo-location (GPS Real iOS/Android)<br/>• WebView Leaflet Map + Lucide Icons"]
+                  end
+
+                  subgraph GATEWAY["BACKEND API (EXPRESS 4.21 + TYPESCRIPT - PUERTO 3000)"]
+                    Router["9 MODULOS DE RUTAS (/api/*)<br/>/users • /organizations • /categories<br/>/events • /donations • /requests<br/>/postulaciones • /verifications • /audits"]
+                    subgraph MIDDLEWARES["SEGURIDAD Y VALIDACION"]
+                      AuthMW["authenticateJWT + authorizeRoles (RBAC)"]
+                      ValMW["express-validator + helmet + cors"]
+                    end
+                    subgraph LOGICA["CONTROLADORES Y MODELOS (SQL + FALLBACK)"]
+                      Ctrls["9 Controladores REST"]
+                      Mods["9 Modelos Parametrizados"]
+                    end
+                  end
+
+                  subgraph PERSISTENCIA["CAPA DE PERSISTENCIA"]
+                    Pool["backend/src/config/db.ts<br/>Pool mysql2/promise (timeout 2s)"]
+                    MySQL["MySQL 8 / MariaDB (giveandgo_v2)<br/>Tablas, Triggers, publico_objetivo"]
+                    JSONDB["Respaldo Persistente JSON<br/>backend/src/data/fallback_db.json"]
+                  end
+
+                  Web -->|HTTP/JSON + Bearer JWT| Router
+                  Mobile -->|HTTP/JSON + Bearer JWT| Router
+                  Router --> AuthMW --> ValMW --> Ctrls --> Mods --> Pool
+                  Pool -->|XAMPP / Produccion| MySQL
+                  Pool -->|Sin MySQL activo| JSONDB
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
+            <h4 class="font-bold text-emerald-900 text-sm mb-1.5">Conexión Clientes ➔ API REST</h4>
+            <p class="text-xs text-emerald-800 leading-relaxed">
+              La Web utiliza <code>apiFetch</code> en <code>frontend_web/src/services/db.ts</code> leyendo el JWT de <code>localStorage</code>. La App Móvil utiliza <code>apiClient</code> (Axios) en <code>frontend_mobile/src/services/api/apiClient.ts</code> con interceptor Bearer desde <code>AsyncStorage</code>.
+            </p>
+          </div>
+          <div class="p-4 bg-cyan-50 rounded-2xl border border-cyan-200">
+            <h4 class="font-bold text-cyan-900 text-sm mb-1.5">Conexión Backend ➔ Persistencia Dual</h4>
+            <p class="text-xs text-cyan-800 leading-relaxed">
+              <code>backend/src/config/db.ts</code> intenta conectar a MySQL (<code>giveandgo_v2</code>) con timeout de 2 segundos y ejecuta migraciones automáticas. Si no hay servidor MySQL local, activa sin errores el respaldo persistente en <code>backend/src/data/fallback_db.json</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: CATÁLOGO DE APIS REST -->
+      <section id="catalogo-apis" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center font-bold">4</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Catálogo Completo de Endpoints REST (Puerto 3000)</h3>
+            <p class="text-xs text-slate-500">Rutas reales en <code>http://localhost:3000/api</code> con permisos RBAC verificados</p>
+          </div>
+        </div>
+
+        <!-- USUARIOS -->
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-red-600">Usuarios y Autenticación (/api/users)</h4>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
+                <tr>
+                  <th class="p-3">Método</th><th class="p-3">Endpoint</th><th class="p-3">Descripción</th><th class="p-3">Acceso / RBAC</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-medium text-slate-600">
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/login</td><td class="p-3">Autentica usuario y devuelve JWT</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/register</td><td class="p-3">Registro de Voluntario o Beneficiario</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/forgot-password</td><td class="p-3">Envío y verificación de código de recuperación</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/profile</td><td class="p-3">Perfil del usuario en sesión</td><td class="p-3 text-emerald-700 font-bold">Bearer JWT</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-put">PUT</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/profile</td><td class="p-3">Actualiza perfil propio</td><td class="p-3 text-emerald-700 font-bold">Bearer JWT</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users</td><td class="p-3">Listado completo de usuarios</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users</td><td class="p-3">Creación directa de usuario desde panel Admin</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-put">PUT</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/:id</td><td class="p-3">Edición de usuario o cambio de rol</td><td class="p-3 text-emerald-700 font-bold">Bearer JWT (Admin / Propietario)</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-delete">DELETE</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/users/:id</td><td class="p-3">Elimina usuario por ID</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- EVENTOS -->
+        <div class="space-y-2 pt-2">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-blue-600">Convocatorias y Mapa (/api/events)</h4>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
+                <tr><th class="p-3">Método</th><th class="p-3">Endpoint</th><th class="p-3">Descripción</th><th class="p-3">Acceso / RBAC</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-medium text-slate-600">
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events</td><td class="p-3">Lista jornadas con <code>publicoObjetivo</code>, vacantes por rol y coordenadas</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events/:id</td><td class="p-3">Detalle completo de jornada</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events</td><td class="p-3">Crea jornada (autoajusta a 0 vacantes del rol opuesto si es exclusiva)</td><td class="p-3 text-purple-700 font-bold">Admin / Organizacion</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-put">PUT</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events/:id</td><td class="p-3">Actualiza datos, cupos o <code>publicoObjetivo</code></td><td class="p-3 text-purple-700 font-bold">Admin / Organizacion</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-delete">DELETE</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events/:id</td><td class="p-3">Elimina jornada</td><td class="p-3 text-purple-700 font-bold">Admin / Organizacion</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events/:id/register</td><td class="p-3">Inscribe participante (Voluntario / Beneficiario)</td><td class="p-3 text-emerald-700 font-bold">Bearer JWT</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/events/:id/unregister</td><td class="p-3">Retira inscripción de evento</td><td class="p-3 text-emerald-700 font-bold">Bearer JWT</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ORGANIZACIONES, VERIFICACIONES, POSTULACIONES, DONACIONES, CATEGORIAS, AUDITORIA -->
+        <div class="space-y-2 pt-2">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-emerald-700">Organizaciones, Donaciones, Postulaciones, Verificaciones y Auditoría</h4>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
+                <tr><th class="p-3">Método</th><th class="p-3">Endpoint</th><th class="p-3">Descripción</th><th class="p-3">Acceso / RBAC</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-medium text-slate-600">
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/organizations</td><td class="p-3">Lista organizaciones con estado de verificación y coordenadas</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/organizations</td><td class="p-3">Registro público de nueva organización / ONG</td><td class="p-3">Público</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/donations /user/me</td><td class="p-3">Historial general y personal de donaciones</td><td class="p-3">GET Público / /me JWT</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/donations/monetary | /object</td><td class="p-3">Registra donaciones monetarias o en especie</td><td class="p-3 text-purple-700 font-bold">Admin / Voluntario / Org</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-delete">DELETE</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/donations/:id</td><td class="p-3">Elimina registro de donación</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST / PUT</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/postulaciones | /:id/estado</td><td class="p-3">Postulación a eventos y aprobación/rechazo de beneficiarios por la Org</td><td class="p-3 text-emerald-700 font-bold">Bearer JWT</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/verifications</td><td class="p-3">Listado de solicitudes de verificación</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-post">POST</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/verifications/request</td><td class="p-3">Radica solicitud de insignia verificada</td><td class="p-3 text-purple-700 font-bold">Admin / Organizacion</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-put">PUT</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/verifications/:id/respond</td><td class="p-3">Aprueba o rechaza verificación de organización</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/categories | /api/requests</td><td class="p-3">Categorías (CRUD Admin) y Solicitudes de ayuda</td><td class="p-3 text-emerald-700 font-bold">GET Público / CRUD JWT</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/audits</td><td class="p-3">Bitácora de auditoría del sistema</td><td class="p-3 text-purple-700 font-bold">Solo Admin</td></tr>
+                <tr><td class="p-3"><span class="px-2 py-0.5 rounded font-bold badge-get">GET</span></td><td class="p-3 font-mono font-bold text-slate-900">/api/health</td><td class="p-3">Estado y uptime del servidor API</td><td class="p-3">Público</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: DATABASE -->
+      <section id="database" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-600 flex items-center justify-center font-bold">5</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Estructura Real de /database (Esquema giveandgo_v2)</h3>
+            <p class="text-xs text-slate-500">Scripts SQL normalizados, migraciones y semillas iniciales</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs overflow-x-auto">
+<pre class="text-slate-300"><span class="text-cyan-400 font-bold">/database</span>
+├── <span class="text-amber-400">giveandgo_full_xampp.sql</span>       <span class="text-slate-500"># Dump maestro todo-en-uno para phpMyAdmin</span>
+├── <span class="text-cyan-300">NORMALIZATION_REPORT.md</span>        <span class="text-slate-500"># Reporte de normalización del modelo relacional</span>
+├── <span class="text-cyan-400 font-bold">schema/</span>                        <span class="text-slate-500"># Definiciones DDL modulares</span>
+│   ├── <span class="text-slate-300">users.sql</span>, <span class="text-slate-300">organizations.sql</span>, <span class="text-slate-300">verifications.sql</span>
+│   ├── <span class="text-slate-300">events.sql</span>, <span class="text-slate-300">categories.sql</span>, <span class="text-slate-300">donations.sql</span>, <span class="text-slate-300">requests.sql</span>
+│   └── <span class="text-slate-300">audits.sql</span>, <span class="text-slate-300">catalogs.sql</span>, <span class="text-slate-300">geographic.sql</span>, <span class="text-slate-300">views_compatibility.sql</span>
+├── <span class="text-cyan-400 font-bold">migrations/</span>
+│   ├── <span class="text-slate-300">001_initial_schema.sql</span>
+│   └── <span class="text-slate-300">002_add_verification_to_organizations.sql</span>
+└── <span class="text-cyan-400 font-bold">seeds/</span>                         <span class="text-slate-500"># 00_catalogs .. 07_audits + initial_seeds.sql</span></pre>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+            <span class="font-bold text-slate-900 text-sm">EVENTOS y publico_objetivo</span>
+            <p class="text-slate-600">Incluye columna <code>publico_objetivo</code> (<code>'ambos'</code>, <code>'beneficiarios'</code>, <code>'voluntarios'</code>), <code>vacantes_voluntarios</code>, <code>vacantes_beneficiarios</code>, <code>ayuda_ofrecida</code> y coordenadas GPS.</p>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+            <span class="font-bold text-slate-900 text-sm">POSTULACIONES y VERIFICACIONES</span>
+            <p class="text-slate-600"><code>postulaciones</code> gestiona el estado de revisión/aprobación de beneficiarios y voluntarios por evento; <code>solicitudes_verificacion</code> gestiona el expediente NIT de cada ONG.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6: BACKEND -->
+      <section id="backend" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">6</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Estructura Real de /backend (Express + TS)</h3>
+            <p class="text-xs text-slate-500">Servidor unificado puerto 3000 con 9 controladores, 9 modelos y 9 enrutadores</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs overflow-x-auto">
+<pre class="text-slate-300"><span class="text-emerald-400 font-bold">/backend/src</span>
+├── <span class="text-amber-400">server.ts</span>              <span class="text-slate-500"># Inicia initDB(), monta Vite (dev) o /dist (prod) y escucha en :3000</span>
+├── <span class="text-amber-400">app.ts</span>                 <span class="text-slate-500"># Express + helmet + cors + morgan + cookieParser + /api/*</span>
+├── <span class="text-emerald-300 font-bold">config/db.ts</span>           <span class="text-slate-500"># Pool MySQL (giveandgo_v2) + migraciones auto + respaldo JSON</span>
+├── <span class="text-emerald-300 font-bold">data/fallback_db.json</span>  <span class="text-slate-500"># Persistencia local JSON cuando MySQL no está encendido</span>
+├── <span class="text-emerald-300 font-bold">middlewares/</span>           <span class="text-slate-500"># authMiddleware.ts (authenticateJWT, authorizeRoles), errorMiddleware.ts</span>
+├── <span class="text-emerald-300 font-bold">controllers/</span>           <span class="text-slate-500"># user, organization, category, event, donation, request, postulacion, verification, audit</span>
+├── <span class="text-emerald-300 font-bold">models/</span>                <span class="text-slate-500"># usuario, organizacion, categoria, evento, donacion, solicitud, postulacion, solicitudVerificacion, audit</span>
+├── <span class="text-emerald-300 font-bold">routes/</span>                <span class="text-slate-500"># userRoutes, organizationRoutes, categoryRoutes, eventRoutes, donationRoutes, requestRoutes, postulacionRoutes, verificationRoutes, auditRoutes</span>
+├── <span class="text-emerald-300 font-bold">validators/</span>            <span class="text-slate-500"># userValidator, eventValidator, donationValidator, requestValidator, validateHelper</span>
+└── <span class="text-emerald-300 font-bold">utils/ &amp; services/</span>     <span class="text-slate-500"># auth.ts (JWT/bcrypt), auditLogger.ts, emailService.ts (SMTP)</span></pre>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 7: FRONTEND WEB -->
+      <section id="frontend-web" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold">7</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Estructura Real de /frontend_web (React 18 + Vite)</h3>
+            <p class="text-xs text-slate-500">Paneles por rol, Mapa Interactivo Leaflet por audiencia y exportación PDF</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs overflow-x-auto">
+<pre class="text-slate-300"><span class="text-blue-400 font-bold">/frontend_web/src</span>
+├── <span class="text-amber-400">main.tsx / App.tsx</span>             <span class="text-slate-500"># Punto de montaje y AuthProvider</span>
+├── <span class="text-blue-300 font-bold">routes/index.tsx</span>               <span class="text-slate-500"># Rutas públicas y protegidas por rol</span>
+├── <span class="text-blue-300 font-bold">layouts/</span>                       <span class="text-slate-500"># PublicLayout.tsx, DashboardLayout.tsx</span>
+├── <span class="text-blue-300 font-bold">contexts/AuthContext.tsx</span>       <span class="text-slate-500"># Sesión JWT persistida en localStorage</span>
+├── <span class="text-blue-300 font-bold">services/db.ts</span>                 <span class="text-slate-500"># Cliente apiFetch contra /api/*</span>
+├── <span class="text-blue-300 font-bold">utils/</span>                         <span class="text-slate-500"># mapConfig.ts (marcadores Rojo/Verde/Azul/Morado), pdfExport.ts, formatters.ts</span>
+├── <span class="text-blue-300 font-bold">components/</span>                    <span class="text-slate-500"># EventLocationMap, LocationPicker, DonationCard, VerifiedBadge, admin/*</span>
+└── <span class="text-blue-300 font-bold">pages/</span>
+    ├── <span class="text-slate-300">Home.tsx, Events.tsx, Map.tsx, Donations.tsx, Profile.tsx, PublicProfile.tsx</span>
+    ├── <span class="text-slate-300">Login.tsx, Register.tsx, ForgotPassword.tsx</span>   <span class="text-slate-500"># Sin accesos rápidos de prueba</span>
+    ├── <span class="text-slate-300">admin/AdminPages.tsx</span>, <span class="text-slate-300">org/OrgPages.tsx</span>
+    └── <span class="text-slate-300">volunteer/VolunteerPages.tsx</span>, <span class="text-slate-300">beneficiary/BeneficiaryDashboard.tsx</span></pre>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 8: FRONTEND MOBILE -->
+      <section id="frontend-mobile" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">8</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Estructura Real de /frontend_mobile (Expo 52 + RN 0.76)</h3>
+            <p class="text-xs text-slate-500">Arquitectura modular Feature-Driven, GPS real con expo-location y paneles completos por rol</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs overflow-x-auto">
+<pre class="text-slate-300"><span class="text-indigo-400 font-bold">/frontend_mobile/src</span>
+├── <span class="text-indigo-300 font-bold">config/</span>                 <span class="text-slate-500"># api.ts, env.ts, theme.ts</span>
+├── <span class="text-indigo-300 font-bold">services/</span>               <span class="text-slate-500"># apiClient.ts (Axios + Bearer JWT), asyncStorage.ts, logger.ts</span>
+├── <span class="text-indigo-300 font-bold">store/auth/</span>             <span class="text-slate-500"># AuthContext.tsx, types.ts</span>
+├── <span class="text-indigo-300 font-bold">navigation/</span>             <span class="text-slate-500"># AppNavigator.tsx, AuthNavigator.tsx, BottomTabNavigator.tsx, DrawerNavigator.tsx</span>
+└── <span class="text-indigo-300 font-bold">features/</span>
+    ├── <span class="text-slate-300">admin/</span>              <span class="text-slate-500"># AdminDashboardView (7 pestañas: Resumen, Usuarios, Orgs, Verif, Eventos, Donaciones, Categorías)</span>
+    ├── <span class="text-slate-300">organization/</span>       <span class="text-slate-500"># OrgDashboardView (Resumen, Eventos, Donaciones, Personas vinculadas + aprobar beneficiarios)</span>
+    ├── <span class="text-slate-300">volunteer/</span>          <span class="text-slate-500"># VolunteerDashboardView (Resumen, Eventos inscritos, Historial de donaciones)</span>
+    ├── <span class="text-slate-300">beneficiary/</span>        <span class="text-slate-500"># BeneficiaryDashboardView (Resumen + Historial de postulaciones)</span>
+    ├── <span class="text-slate-300">map/</span>                <span class="text-slate-500"># MapaSocialView.tsx + MobileOpenStreetMap.tsx + useMapController.ts (expo-location GPS)</span>
+    ├── <span class="text-slate-300">auth/, events/, donations/, home/, notifications/, profile/</span></pre>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-2">
+          <h4 class="font-bold text-slate-900">Convención de Colores y Segmentación en Mapa (Web y Móvil)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 bg-white rounded-xl border border-red-200 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-600 shrink-0"></span><span><strong>Rojo:</strong> Ubicación GPS actual</span></div>
+            <div class="p-3 bg-white rounded-xl border border-emerald-200 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-600 shrink-0"></span><span><strong>Verde:</strong> Eventos Beneficiarios</span></div>
+            <div class="p-3 bg-white rounded-xl border border-blue-200 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span><span><strong>Azul:</strong> Eventos Voluntarios</span></div>
+            <div class="p-3 bg-white rounded-xl border border-violet-200 flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-violet-600 shrink-0"></span><span><strong>Morado:</strong> Sedes de ONG</span></div>
+          </div>
+          <p class="text-slate-500"><strong>Regla por rol:</strong> Un <strong>Beneficiario</strong> ve únicamente su ubicación GPS (rojo) y eventos para beneficiarios (verde); un <strong>Voluntario</strong> ve GPS, eventos para voluntarios (azul) y sedes (morado); <strong>Admin / Organización</strong> ven todo.</p>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 9: CASO REAL DONACIÓN -->
+      <section id="caso-donacion" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold">9</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Caso Real: Ciclo Completo de una Donación</h3>
+            <p class="text-xs text-slate-500">Desde la interfaz hasta la persistencia en MySQL (giveandgo_v2) o respaldo JSON</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-inner space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center">
+              <span class="w-2 h-2 rounded-full bg-rose-500 mr-2 animate-pulse"></span> Diagrama 2: Secuencia de Donación
+            </span>
+            <div class="flex items-center space-x-1">
+              <button onclick="zoomIn('diagram2')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-bold border border-slate-700 cursor-pointer">+ Zoom In</button>
+              <button onclick="zoomOut('diagram2')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-bold border border-slate-700 cursor-pointer">- Zoom Out</button>
+              <button onclick="resetZoom('diagram2')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-bold border border-slate-700 cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <div id="container-diagram2" class="diagram-container bg-slate-950/60 rounded-xl p-4 flex items-center justify-center">
+            <div id="viewport-diagram2" class="diagram-viewport">
+              <div class="mermaid text-center">
+sequenceDiagram
+    autonumber
+    actor Donante as Usuario (Admin / Voluntario / Org)
+    participant UI as Vista (Web Donations / Movil Modal)
+    participant API as Cliente HTTP (Bearer JWT)
+    participant MW as authenticateJWT + authorizeRoles + Validator
+    participant Ctrl as DonationController
+    participant Mod as DonacionModel
+    participant DB as MySQL giveandgo_v2 / fallback_db.json
+
+    Donante->>UI: Selecciona organizacion, metodo y monto ($50.000)
+    UI->>API: createMonetaryDonation(payload)
+    API->>MW: POST /api/donations/monetary + Bearer JWT
+    MW->>Ctrl: Valida JWT, rol permitido y campos requeridos
+    Ctrl->>Mod: DonacionModel.createMonetary(donation, monetary)
+    Mod->>DB: INSERT donaciones + INSERT donaciones_monetarias
+    DB-->>Mod: Retorna ID de donacion registrado
+    Mod-->>Ctrl: Objeto donacion normalizado
+    Ctrl-->>API: HTTP 201 Created
+    API-->>UI: Actualiza historial y totales recaudados
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 10: SEGURIDAD Y RBAC -->
+      <section id="seguridad-auth" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center font-bold">10</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Seguridad, Autenticación y Matriz RBAC</h3>
+            <p class="text-xs text-slate-500">Aislamiento estricto por rol tanto en interfaz como en endpoints Backend</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+              <tr>
+                <th class="p-3">Módulo / Acción</th>
+                <th class="p-3 text-center">Admin</th>
+                <th class="p-3 text-center">Organización</th>
+                <th class="p-3 text-center">Voluntario</th>
+                <th class="p-3 text-center">Beneficiario</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 font-medium text-slate-600">
+              <tr><td class="p-3 font-semibold text-slate-900">Crear / Editar / Eliminar Eventos</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Total</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Propios</td><td class="p-3 text-center text-slate-400">✕ (403)</td><td class="p-3 text-center text-slate-400">✕ (403)</td></tr>
+              <tr><td class="p-3 font-semibold text-slate-900">Inscribirse a Eventos / Postularse</td><td class="p-3 text-center text-slate-400">✕</td><td class="p-3 text-center text-slate-400">✕</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Voluntario</td><td class="p-3 text-center text-emerald-600 font-bold">✓ En revisión</td></tr>
+              <tr><td class="p-3 font-semibold text-slate-900">Aprobar / Rechazar Beneficiarios</td><td class="p-3 text-center text-emerald-600 font-bold">✓</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Sus eventos</td><td class="p-3 text-center text-slate-400">✕</td><td class="p-3 text-center text-slate-400">✕</td></tr>
+              <tr><td class="p-3 font-semibold text-slate-900">Realizar Donaciones (Monetaria / Objeto)</td><td class="p-3 text-center text-emerald-600 font-bold">✓</td><td class="p-3 text-center text-emerald-600 font-bold">✓</td><td class="p-3 text-center text-emerald-600 font-bold">✓</td><td class="p-3 text-center text-slate-400">✕ (403)</td></tr>
+              <tr><td class="p-3 font-semibold text-slate-900">Ver Mapa Interactivo</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Todo</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Todo</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Vol + ONG</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Solo Benef.</td></tr>
+              <tr><td class="p-3 font-semibold text-slate-900">Solicitar Verificación / Aprobar Verificación</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Responde</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Solicita</td><td class="p-3 text-center text-slate-400">✕ (403)</td><td class="p-3 text-center text-slate-400">✕ (403)</td></tr>
+              <tr><td class="p-3 font-semibold text-slate-900">Usuarios, Categorías y Auditoría</td><td class="p-3 text-center text-emerald-600 font-bold">✓ Exclusivo</td><td class="p-3 text-center text-slate-400">✕ (403)</td><td class="p-3 text-center text-slate-400">✕ (403)</td><td class="p-3 text-center text-slate-400">✕ (403)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 11: PRUEBAS DE CALIDAD (QA) PASO A PASO Y RESULTADO ESPERADO -->
+      <section id="calidad-qa" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6 page-break">
+        <div class="flex items-center space-x-3 border-b border-slate-100 pb-4">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">11</div>
+          <div>
+            <h3 class="text-2xl font-bold text-slate-900">Guía de Pruebas de Calidad (QA) Paso a Paso y Resultados Esperados</h3>
+            <p class="text-xs text-slate-500">Qué herramienta usar, cómo ejecutar cada prueba y exactamente qué debe salir para aprobar el despliegue</p>
+          </div>
+        </div>
+
+        <!-- TABLA DE HERRAMIENTAS -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+              <tr>
+                <th class="p-3">Área de Calidad</th>
+                <th class="p-3">Programa / Herramienta</th>
+                <th class="p-3">Qué valida</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 font-medium text-slate-600">
+              <tr><td class="p-3 font-bold text-slate-900">1. Compilación y Tipado</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-900 font-bold">Terminal (TSC + Vite + esbuild)</span></td><td class="p-3">Sintaxis TypeScript, bundle Web, bundle Backend y arranque limpio sin errores.</td></tr>
+              <tr><td class="p-3 font-bold text-slate-900">2. Base de Datos MySQL</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-bold">MySQL Workbench / phpMyAdmin</span></td><td class="p-3">Tablas en <code>giveandgo_v2</code>, migración <code>publico_objetivo</code>, llaves foráneas y triggers.</td></tr>
+              <tr><td class="p-3 font-bold text-slate-900">3. API REST y RBAC</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-bold">Postman + Newman</span></td><td class="p-3">Códigos HTTP (200/201/400/401/403), tokens JWT y reglas por rol.</td></tr>
+              <tr><td class="p-3 font-bold text-slate-900">4. Interfaz Web y Mapa</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">Playwright + Chrome DevTools</span></td><td class="p-3">Flujos por rol, ausencia de acceso rápido de prueba y marcadores Rojo/Verde/Azul/Morado.</td></tr>
+              <tr><td class="p-3 font-bold text-slate-900">5. App Móvil y GPS Real</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">Expo Go + Android Studio + Maestro</span></td><td class="p-3">Permisos GPS reales (<code>expo-location</code>), rechazo/reintento, WebView Leaflet y paneles por rol.</td></tr>
+              <tr><td class="p-3 font-bold text-slate-900">6. Carga, Rendimiento y Seguridad</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">k6 + Lighthouse + OWASP ZAP</span></td><td class="p-3">Tiempos de respuesta bajo concurrencia, métricas UX y ausencia de vulnerabilidades críticas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PASO A PASO DETALLADO -->
+        <div class="space-y-5">
+
+          <!-- PRUEBA 1 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-900 text-sm">Prueba 1: Compilación, Tipado y Arranque Limpio (Terminal)</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[11px] font-bold">Obligatoria primero</span>
+            </div>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+              <li>En la raíz del proyecto ejecuta <code>npm run lint</code>.</li>
+              <li>Ejecuta <code>npm run build</code> para generar el bundle de producción Web y Backend.</li>
+              <li>Ejecuta <code>npm run dev</code> para levantar el servidor local.</li>
+            </ol>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+              <strong>Qué debe salir para que esté bien:</strong>
+              <ul class="mt-1 space-y-1 list-disc list-inside">
+                <li><code>npm run lint</code> termina sin líneas de error (exit code 0).</li>
+                <li><code>npm run build</code> genera <code>dist/server.cjs</code> y el compilado de <code>frontend_web</code> sin errores.</li>
+                <li><code>npm run dev</code> muestra <code>Servidor Give&amp;Go iniciado correctamente</code> con Backend en <code>http://localhost:3000/api</code> y Web en <code>http://localhost:3000</code>, sin errores rojos en consola.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PRUEBA 2 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Prueba 2: Integridad de Base de Datos (phpMyAdmin / MySQL Workbench)</h4>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+              <li>Enciende <strong>MySQL</strong> en XAMPP y asegúrate de tener <code>DB_HOST=localhost</code> y <code>DB_NAME=giveandgo_v2</code> en <code>.env</code>.</li>
+              <li>Ejecuta <code>npm run dev</code> y revisa en consola que diga <code>Conectado exitosamente a MySQL en localhost:3306 (Base de datos: giveandgo_v2)</code>.</li>
+              <li>En phpMyAdmin / MySQL Workbench ejecuta la consulta de verificación:</li>
+            </ol>
+            <pre class="bg-slate-900 text-cyan-300 p-3 rounded-xl text-[11px] overflow-x-auto"><code>SHOW TABLES FROM giveandgo_v2;
+DESCRIBE eventos;
+SELECT id_evento, nombre, publico_objetivo, vacantes_voluntarios, vacantes_beneficiarios FROM eventos;</code></pre>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+              <strong>Qué debe salir para que esté bien:</strong>
+              <ul class="mt-1 space-y-1 list-disc list-inside">
+                <li>Deben existir las tablas principales (<code>usuarios</code>, <code>organizaciones</code>, <code>eventos</code>, <code>postulaciones</code>, <code>donaciones</code>, <code>donaciones_monetarias</code>, <code>donaciones_objetos</code>, <code>solicitudes</code>, <code>solicitudes_verificacion</code>, <code>categorias</code>, <code>auditorias</code>).</li>
+                <li>La tabla <code>eventos</code> debe mostrar la columna <code>publico_objetivo</code> con valores <code>'ambos'</code>, <code>'beneficiarios'</code> o <code>'voluntarios'</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PRUEBA 3 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Prueba 3: API REST, Reglas de Negocio y Seguridad RBAC (Postman)</h4>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+              <li>Crea un Environment con <code>baseUrl = http://localhost:3000/api</code>.</li>
+              <li><strong>Prueba A (Rutas Públicas):</strong> envía <code>GET {{baseUrl}}/health</code>, <code>GET /events</code>, <code>GET /organizations</code>, <code>GET /categories</code> y <code>GET /donations</code> sin token.</li>
+              <li><strong>Prueba B (Sin Autenticación):</strong> envía <code>GET {{baseUrl}}/users</code>, <code>GET /audits</code> y <code>GET /verifications</code> sin header <code>Authorization</code>.</li>
+              <li><strong>Prueba C (Login y Público Objetivo):</strong> haz <code>POST {{baseUrl}}/users/login</code> como Administrador, guarda el <code>token</code>, luego crea un evento con <code>"publicoObjetivo": "beneficiarios"</code> y consulta <code>GET /events/:id</code>.</li>
+              <li><strong>Prueba D (Aislamiento RBAC):</strong> registra o inicia sesión como Voluntario y envía con su token <code>GET /users</code>, <code>GET /audits</code>, <code>GET /verifications</code>, <code>POST /events</code> y <code>DELETE /donations/1</code>.</li>
+            </ol>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+              <strong>Qué debe salir para que esté bien:</strong>
+              <ul class="mt-1 space-y-1 list-disc list-inside">
+                <li><strong>Prueba A:</strong> todas responden <code>200 OK</code> con <code>"success": true</code>.</li>
+                <li><strong>Prueba B:</strong> todas responden <code>401 Unauthorized</code> (nunca <code>200</code>).</li>
+                <li><strong>Prueba C:</strong> login devuelve <code>200 OK</code> + <code>token</code> JWT; el evento creado devuelve <code>201 Created</code> con <code>vacantesVoluntarios: 0</code> automático cuando es exclusivo para beneficiarios.</li>
+                <li><strong>Prueba D:</strong> todas las acciones de Admin/Organización ejecutadas con token de Voluntario devuelven <code>403 Forbidden</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PRUEBA 4 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Prueba 4: Flujos Web y Mapa Interactivo por Rol (Playwright / Navegador)</h4>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+              <li>Abre <code>http://localhost:3000/login</code> (o corre Playwright con geolocalización simulada). Verifica visualmente que <strong>no</strong> exista ningún botón ni tarjeta de acceso rápido de pruebas.</li>
+              <li>Inicia sesión como <strong>Beneficiario</strong> y abre <strong>Mapa</strong> permitiendo ubicación al navegador.</li>
+              <li>Cierra sesión, entra como <strong>Voluntario</strong> y abre <strong>Mapa</strong>; luego repite como <strong>Organización</strong> y como <strong>Administrador</strong>.</li>
+              <li>En <strong>Playwright</strong> automatizado: <code>npm init playwright@latest</code> y ejecuta tu suite con <code>npx playwright test</code>.</li>
+            </ol>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+              <strong>Qué debe salir para que esté bien:</strong>
+              <ul class="mt-1 space-y-1 list-disc list-inside">
+                <li><strong>Login:</strong> formulario limpio sin credenciales precargadas ni botón de acceso rápido.</li>
+                <li><strong>Beneficiario en Mapa:</strong> marcador <strong>Rojo</strong> en su GPS actual y únicamente marcadores <strong>Verdes</strong> (eventos para beneficiarios); 0 sedes moradas y 0 eventos azules.</li>
+                <li><strong>Voluntario en Mapa:</strong> marcador <strong>Rojo</strong> (GPS), marcadores <strong>Azules</strong> (eventos voluntarios) y <strong>Morados</strong> (sedes ONG).</li>
+                <li><strong>Admin / Organización:</strong> ven todos los marcadores (Rojo, Verde, Azul y Morado) y sus respectivos paneles sin mezclar herramientas de otros roles.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PRUEBA 5 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Prueba 5: App Móvil, GPS Real y Dashboards (Expo Go + Maestro)</h4>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+              <li>Ejecuta <code>cd frontend_mobile &amp;&amp; npm install &amp;&amp; npx expo start</code> y abre la app en <strong>Expo Go</strong> (teléfono físico o emulador con API apuntando a la IP local).</li>
+              <li>Verifica el Login móvil: no debe existir la sección de cuentas rápidas de prueba.</li>
+              <li>Entra al <strong>Mapa</strong>, primero <strong>rechaza</strong> el permiso GPS para probar el manejo de error, y luego <strong>concédelo</strong> desde Ajustes o el botón de activar GPS.</li>
+              <li>Prueba el dashboard de cada rol (Admin 7 pestañas, Organización 3 pestañas + aprobar beneficiarios, Voluntario 3 pestañas, Beneficiario 2 pestañas + retirar postulación).</li>
+            </ol>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+              <strong>Qué debe salir para que esté bien:</strong>
+              <ul class="mt-1 space-y-1 list-disc list-inside">
+                <li>Al rechazar el permiso GPS aparece un mensaje claro con opción de reintentar / abrir ajustes sin cerrar ni trabar la app.</li>
+                <li>Al conceder el permiso, aparece el pin <strong>Rojo</strong> en la ubicación real del teléfono y se recalculan las distancias en <code>km</code> en las tarjetas.</li>
+                <li>Cada rol muestra únicamente sus pestañas y funciones permitidas, sin errores rojos de React Native ni pantallas en blanco al abrir modales.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- PRUEBA 6 -->
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Prueba 6: Carga, Rendimiento y Seguridad (k6, Lighthouse y OWASP ZAP)</h4>
+            <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
+              <li><strong>Lighthouse:</strong> Con <code>npm run build &amp;&amp; npm run start</code>, abre Chrome en Incógnito ➔ <code>F12</code> ➔ pestaña <strong>Lighthouse</strong> ➔ <em>Analyze page load</em>.</li>
+              <li><strong>k6:</strong> Ejecuta <code>k6 run load-test.js</code> con 20 usuarios virtuales durante 30 segundos sobre <code>GET http://localhost:3000/api/events</code>.</li>
+              <li><strong>OWASP ZAP:</strong> Ejecuta <em>Automated Scan</em> sobre <code>http://localhost:3000</code>.</li>
+            </ol>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+              <strong>Qué debe salir para que esté bien:</strong>
+              <ul class="mt-1 space-y-1 list-disc list-inside">
+                <li><strong>Lighthouse:</strong> Performance y Best Practices &ge; 85/100 y 0 errores graves en consola.</li>
+                <li><strong>k6:</strong> <code>http_req_failed &lt; 1%</code> y percentil <code>p(95) &lt; 300ms</code> en todas las peticiones.</li>
+                <li><strong>OWASP ZAP:</strong> 0 alertas de riesgo Alto (High) y cabeceras de seguridad activas gracias a <code>helmet</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="text-center text-xs text-slate-400 py-8 border-t border-slate-200">
+        <p>Give&amp;Go © 2026 - Manual Técnico de Arquitectura de Software y Plan de Pruebas QA.</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- SCRIPT PANZOOM Y COPIA SEGURA -->
+  <script>
+    const panzoomInstances = {};
+
+    window.addEventListener('load', () => {
+      ['diagram1', 'diagram2'].forEach((id) => {
+        const elem = document.getElementById('viewport-' + id);
+        if (elem && window.Panzoom) {
+          panzoomInstances[id] = Panzoom(elem, {
+            maxScale: 4,
+            minScale: 0.5,
+            contain: 'outside',
+            cursor: 'grab'
+          });
+          elem.parentElement.addEventListener('wheel', panzoomInstances[id].zoomWithWheel);
+        }
+      });
+    });
+
+    function zoomIn(id) {
+      if (panzoomInstances[id]) panzoomInstances[id].zoomIn();
+    }
+    function zoomOut(id) {
+      if (panzoomInstances[id]) panzoomInstances[id].zoomOut();
+    }
+    function resetZoom(id) {
+      if (panzoomInstances[id]) panzoomInstances[id].reset();
+    }
+
+    function copyEnvTemplate() {
+      const text = [
+        'PORT=3000',
+        'NODE_ENV=development',
+        'JWT_SECRET=cambia_esta_clave_secreta_en_produccion',
+        'JWT_EXPIRES_IN=24h',
+        'DB_HOST=localhost',
+        'DB_PORT=3306',
+        'DB_USER=root',
+        'DB_PASSWORD=',
+        'DB_NAME=giveandgo_v2',
+        'VITE_API_URL=http://localhost:3000/api',
+        'FRONTEND_URL=http://localhost:3000'
+      ].join('\n');
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          const label = document.getElementById('copy-env-label');
+          if (label) {
+            label.textContent = 'Plantilla copiada';
+            setTimeout(() => { label.textContent = 'Copiar plantilla .env'; }, 2000);
+          }
+        });
+      }
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+</body>
+</html>
