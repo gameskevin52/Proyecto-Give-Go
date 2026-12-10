@@ -1,0 +1,172 @@
+Microsoft Windows [Versión 10.0.19045.7846]
+(c) Microsoft Corporation. Todos los derechos reservados.
+
+C:\Users\kegu5\Documents\giveandgo>npm run lint
+
+> giveandgo@1.0.0 lint
+> tsc --noEmit
+
+frontend_web/vite.config.ts:7:13 - error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'Plugin<any>[]' is not assignable to type 'PluginOption'.
+      Type 'Plugin<any>[]' is not assignable to type 'PluginOption[]'.
+        Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+          Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>'.
+            Types of property 'apply' are incompatible.
+              Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                  Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                    Types of parameters 'config' and 'config' are incompatible.
+                      Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig'.
+                        Types of property 'plugins' are incompatible.
+                          Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]'.
+                            Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption'.
+                              Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+                                Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>'.
+                                  Types of property 'apply' are incompatible.
+                                    Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                                      Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                                        Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                                          Types of parameters 'config' and 'config' are incompatible.
+                                            Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig'.
+                                              Types of property 'plugins' are incompatible.
+                                                Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                  Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption'.
+                                                    Type 'Promise<false | Plugin<any> | PluginOption[]>' is not assignable to type 'PluginOption'.
+                                                      Type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]>' is not assignable to type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]>'.
+                                                        Type 'false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                          Type 'Plugin<any>' is not assignable to type 'false | Plugin<any> | PluginOption[]'.
+                                                            Type 'Plugin<any>[]' is not assignable to type 'PluginOption'.
+                                                              Type 'Plugin<any>[]' is not assignable to type 'PluginOption[]'.
+                                                                Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+                                                                  Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>'.
+                                                                    Types of property 'apply' are incompatible.
+                                                                      Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                                                                        Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                                                                          Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                                                                            Types of parameters 'config' and 'config' are incompatible.
+                                                                              Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig'.
+                                                                                Types of property 'plugins' are incompatible.
+                                                                                  Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                                                    Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption'.
+                                                                                      Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+                                                                                        Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>'.
+                                                                                          Types of property 'apply' are incompatible.
+                                                                                            Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                                                                                              Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                                                                                                Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                                                                                                  Types of parameters 'config' and 'config' are incompatible.
+                                                                                                    Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig'.
+                                                                                                      Types of property 'plugins' are incompatible.
+                                                                                                        Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                                                                          Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption'.
+                                                                                                            Type 'Promise<false | Plugin<any> | PluginOption[]>' is not assignable to type 'PluginOption'.
+                                                                                                              Type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]>' is not assignable to type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]>'.
+                                                                                                                Type 'false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                                                                                  Type 'Plugin<any>' is not assignable to type 'false | Plugin<any> | PluginOption[]'.
+
+7   plugins: [react(), tailwindcss()],
+              ~~~~~~~
+
+  frontend_web/node_modules/vite/dist/node/index.d.ts:3647:18
+    3647 declare function defineConfig(config: UserConfigExport): UserConfigExport;
+                          ~~~~~~~~~~~~
+    The last overload is declared here.
+
+frontend_web/vite.config.ts:7:22 - error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'Plugin<any>[]' is not assignable to type 'PluginOption'.
+      Type 'Plugin<any>[]' is not assignable to type 'PluginOption[]'.
+        Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+          Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>'.
+            Types of property 'apply' are incompatible.
+              Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                  Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                    Types of parameters 'config' and 'config' are incompatible.
+                      Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig'.
+                        Types of property 'plugins' are incompatible.
+                          Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]'.
+                            Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption'.
+                              Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+                                Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>'.
+                                  Types of property 'apply' are incompatible.
+                                    Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                                      Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                                        Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                                          Types of parameters 'config' and 'config' are incompatible.
+                                            Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig'.
+                                              Types of property 'plugins' are incompatible.
+                                                Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                  Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption'.
+                                                    Type 'Promise<false | Plugin<any> | PluginOption[]>' is not assignable to type 'PluginOption'.
+                                                      Type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]>' is not assignable to type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]>'.
+                                                        Type 'false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                          Type 'Plugin<any>' is not assignable to type 'false | Plugin<any> | PluginOption[]'.
+                                                            Type 'Plugin<any>[]' is not assignable to type 'PluginOption'.
+                                                              Type 'Plugin<any>[]' is not assignable to type 'PluginOption[]'.
+                                                                Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+                                                                  Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>'.
+                                                                    Types of property 'apply' are incompatible.
+                                                                      Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                                                                        Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                                                                          Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                                                                            Types of parameters 'config' and 'config' are incompatible.
+                                                                              Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig'.
+                                                                                Types of property 'plugins' are incompatible.
+                                                                                  Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                                                    Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption'.
+                                                                                      Type 'Plugin<any>' is not assignable to type 'PluginOption'.
+                                                                                        Type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any>' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any>'.
+                                                                                          Types of property 'apply' are incompatible.
+                                                                                            Type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean)' is not assignable to type '"build" | "serve" | ((this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean)'.
+                                                                                              Type '(this: void, config: UserConfig, env: ConfigEnv) => boolean' is not assignable to type '"build" | "serve" | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)'.
+                                                                                                Type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").ConfigEnv) => boolean' is not assignable to type '(this: void, config: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig, env: import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").ConfigEnv) => boolean'.
+                                                                                                  Types of parameters 'config' and 'config' are incompatible.
+                                                                                                    Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").UserConfig' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").UserConfig'.
+                                                                                                      Types of property 'plugins' are incompatible.
+                                                                                                        Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                                                                          Type 'import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption' is not assignable to type 'import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption'.
+                                                                                                            Type 'Promise<false | Plugin<any> | PluginOption[]>' is not assignable to type 'PluginOption'.
+                                                                                                              Type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]>' is not assignable to type 'Promise<false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]>'.
+                                                                                                                Type 'false | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/node_modules/vite/dist/node/index").PluginOption[]' is not assignable to type 'false | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").Plugin<any> | import("C:/Users/kegu5/Documents/giveandgo/frontend_web/node_modules/vite/dist/node/index").PluginOption[]'.
+                                                                                                                  Type 'Plugin<any>' is not assignable to type 'false | Plugin<any> | PluginOption[]'.
+
+7   plugins: [react(), tailwindcss()],
+                       ~~~~~~~~~~~~~
+
+  frontend_web/node_modules/vite/dist/node/index.d.ts:3647:18
+    3647 declare function defineConfig(config: UserConfigExport): UserConfigExport;
+                          ~~~~~~~~~~~~
+    The last overload is declared here.
+
+
+Found 2 errors in the same file, starting at: frontend_web/vite.config.ts:7
+
+
+C:\Users\kegu5\Documents\giveandgo>npm test
+
+> giveandgo@1.0.0 test
+> tsx --test tests/giveandgo_qa.test.ts
+
+ℹ Variables de entorno MySQL no configuradas; iniciando con el motor de respaldo JSON.
+✔ Caja Blanca - Cifrado bcrypt y verificación de credenciales válidas/inválidas (277.1756ms)
+✔ Caja Blanca - Generación, validación y rechazo de tokens JWT manipulados (37.0744ms)
+✔ Caja Negra (Tabla de Decisión RBAC) - authenticateJWT y authorizeRoles (1.8352ms)
+✔ Usuario administrador verificado y correcto en fallback.
+GET /api/health 200 4.082 ms - 140
+GET /api/events 200 1.457 ms - 3913
+GET /api/verifications 401 0.424 ms - 110
+POST /api/events 403 0.798 ms - 99
+POST /api/events 400 7.366 ms - 373
+✔ Integración API + Valores Límite y Partición de Equivalencia sobre /api/* (390.9948ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3101.064
+
+C:\Users\kegu5\Documents\giveandgo>

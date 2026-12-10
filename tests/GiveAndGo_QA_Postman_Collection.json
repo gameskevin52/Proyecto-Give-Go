@@ -1,0 +1,558 @@
+{
+  "info": {
+    "_postman_id": "a7b8c9d0-2026-4f1c-8d8d-giveandgo-qa",
+    "name": "Give&Go v2.2 — Suite QA Casos de Prueba (Producción)",
+    "description": "Colección oficial para ejecutar y capturar evidencias de los casos de prueba API/RBAC en Postman contra https://giveandgoco.netlify.app/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://giveandgoco.netlify.app/api" },
+    { "key": "adminToken", "value": "" },
+    { "key": "orgToken", "value": "" },
+    { "key": "volToken", "value": "" },
+    { "key": "benToken", "value": "" },
+    { "key": "adminId", "value": "1" },
+    { "key": "orgId", "value": "org_1" },
+    { "key": "eventBenId", "value": "evt_1" }
+  ],
+  "item": [
+    {
+      "name": "CP-26 | Salud API y Conexión TiDB Cloud",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-26: HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-26: TiDB Cloud conectado (mysqlConnected: true)', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.database.mysqlConnected).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "CP-02a | Login Admin (Guarda adminToken)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-02: Login Admin HTTP 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-02: Token JWT emitido', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.token).to.be.a('string').and.not.empty;",
+              "});",
+              "if (json?.data?.token) pm.collectionVariables.set('adminToken', json.data.token);",
+              "if (json?.data?.user?.id) pm.collectionVariables.set('adminId', String(json.data.user.id));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@giveandgo.com\",\n  \"password\": \"Admin123*\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "login"]
+        }
+      }
+    },
+    {
+      "name": "CP-02b | Login Voluntario (Guarda volToken)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-02: Login Voluntario HTTP 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-02: Rol voluntario y JWT válido', () => {",
+              "  pm.expect(json.data.user.rol).to.eql('voluntario');",
+              "  pm.expect(json.data.token).to.be.a('string');",
+              "});",
+              "if (json?.data?.token) pm.collectionVariables.set('volToken', json.data.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"carlos@volunteer.com\",\n  \"password\": \"User123*\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "login"]
+        }
+      }
+    },
+    {
+      "name": "CP-02c | Login Beneficiario (Guarda benToken)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-02: Login Beneficiario HTTP 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-02: Rol beneficiario y JWT válido', () => {",
+              "  pm.expect(json.data.user.rol).to.eql('beneficiario');",
+              "  pm.expect(json.data.token).to.be.a('string');",
+              "});",
+              "if (json?.data?.token) pm.collectionVariables.set('benToken', json.data.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"juan@beneficiary.com\",\n  \"password\": \"User123*\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "login"]
+        }
+      }
+    },
+    {
+      "name": "CP-02d | Login Organización (Guarda orgToken)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-02: Login Organización HTTP 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-02: Rol organizacion y JWT válido', () => {",
+              "  pm.expect(json.data.user.rol).to.eql('organizacion');",
+              "  pm.expect(json.data.token).to.be.a('string');",
+              "});",
+              "if (json?.data?.token) pm.collectionVariables.set('orgToken', json.data.token);",
+              "if (json?.data?.user?.organizacionId || json?.data?.user?.id) {",
+              "  pm.collectionVariables.set('orgId', String(json.data.user.organizacionId || json.data.user.id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"contacto@manosporkennedy.org\",\n  \"password\": \"User123*\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "login"]
+        }
+      }
+    },
+    {
+      "name": "CP-03 | Rechazo Login Contraseña Errónea (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-03: Rechaza clave incorrecta con HTTP 401', () => pm.response.to.have.status(401));",
+              "const json = pm.response.json();",
+              "pm.test('CP-03: success = false', () => pm.expect(json.success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@giveandgo.com\",\n  \"password\": \"ClaveErronea999*\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "login"]
+        }
+      }
+    },
+    {
+      "name": "CP-04 | Registro Nuevo Voluntario (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-04: Registro Voluntario HTTP 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('CP-04: Usuario creado con rol voluntario', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.user.rol).to.eql('voluntario');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rol\": \"voluntario\",\n  \"nombre1\": \"Laura\",\n  \"apellido1\": \"Gomez\",\n  \"correo\": \"qa.voluntario.{{$timestamp}}@giveandgo.test\",\n  \"password\": \"Prueba123*\",\n  \"telefono\": \"3001234567\",\n  \"barrio\": \"Kennedy Central\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "register"]
+        }
+      }
+    },
+    {
+      "name": "CP-05 | Registro Nuevo Beneficiario (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-05: Registro Beneficiario HTTP 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('CP-05: Usuario creado con rol beneficiario', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.user.rol).to.eql('beneficiario');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rol\": \"beneficiario\",\n  \"nombre1\": \"Mateo\",\n  \"apellido1\": \"Rojas\",\n  \"correo\": \"qa.beneficiario.{{$timestamp}}@giveandgo.test\",\n  \"password\": \"Prueba123*\",\n  \"telefono\": \"3019876543\",\n  \"barrio\": \"Patio Bonito\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "register"]
+        }
+      }
+    },
+    {
+      "name": "CP-06 | Solicitar Código OTP por Correo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-06: Envío de código OTP HTTP 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-06: Correo enviado vía SMTP', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.emailSent).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"kegu52@gmail.com\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/forgot-password",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "forgot-password"]
+        },
+        "description": "Cambia el correo por una cuenta real registrada cuyo buzón puedas abrir para tomar también la captura del correo OTP."
+      }
+    },
+    {
+      "name": "CP-07 | Bloqueo Ruta Privada sin Token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-07: Ruta privada sin JWT responde 401', () => pm.response.to.have.status(401));",
+              "const json = pm.response.json();",
+              "pm.test('CP-07: Acceso denegado sin token', () => pm.expect(json.success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": ["{{baseUrl}}"],
+          "path": ["users"]
+        }
+      }
+    },
+    {
+      "name": "CP-08 | Bloqueo RBAC Voluntario en POST /events (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-08: Voluntario bloqueado con HTTP 403 Forbidden', () => pm.response.to.have.status(403));",
+              "const json = pm.response.json();",
+              "pm.test('CP-08: success = false', () => pm.expect(json.success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{volToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Evento No Autorizado QA\",\n  \"fecha\": \"2026-12-20 09:00:00\",\n  \"latitud\": 4.6215,\n  \"longitud\": -74.1520\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["events"]
+        }
+      }
+    },
+    {
+      "name": "CP-09 | Restricción Donación Beneficiario (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-09: Beneficiario bloqueado al donar HTTP 403', () => pm.response.to.have.status(403));",
+              "const json = pm.response.json();",
+              "pm.test('CP-09: success = false', () => pm.expect(json.success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{benToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"donation\": {\n    \"usuarioId\": \"3\",\n    \"organizacionId\": \"1\"\n  },\n  \"monetary\": {\n    \"metodo\": \"nequi\",\n    \"valor\": 20000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/donations/monetary",
+          "host": ["{{baseUrl}}"],
+          "path": ["donations", "monetary"]
+        }
+      }
+    },
+    {
+      "name": "CP-11a | Org Solicita Verificación (201 o 400 pendiente)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-11a: Solicitud procesada (201 creada o 400 si ya existe pendiente)', () => {",
+              "  pm.expect([200, 201, 400]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{orgToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"organizacionId\": \"{{orgId}}\",\n  \"nit\": \"900123456-7\",\n  \"mensaje\": \"Solicitud de verificación QA\",\n  \"documentos\": \"rut_camara_comercio.pdf\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/verifications/request",
+          "host": ["{{baseUrl}}"],
+          "path": ["verifications", "request"]
+        }
+      }
+    },
+    {
+      "name": "CP-11b | Org Intenta Auto-aprobar Verificación (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-11b: Organización no puede aprobar verificación (HTTP 403)', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{orgToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"aprobada\",\n  \"respuestaAdmin\": \"Intento no autorizado desde Org\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/verifications/1/respond",
+          "host": ["{{baseUrl}}"],
+          "path": ["verifications", "1", "respond"]
+        }
+      }
+    },
+    {
+      "name": "CP-15a | Crear Evento Beneficiarios (Fuerza vacantesVoluntarios = 0)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-15a: Evento creado HTTP 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('CP-15a: Backend fuerza vacantesVoluntarios = 0', () => {",
+              "  pm.expect(json.data.publicoObjetivo).to.eql('beneficiarios');",
+              "  pm.expect(json.data.vacantesVoluntarios).to.eql(0);",
+              "  pm.expect(json.data.vacantesBeneficiarios).to.be.above(0);",
+              "});",
+              "if (json?.data?.id) pm.collectionVariables.set('eventBenId', json.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{orgToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Jornada QA Beneficiarios Kennedy\",\n  \"categoria\": \"Alimentación\",\n  \"descripcion\": \"Prueba automatizada de regla vacantes por público objetivo\",\n  \"direccion\": \"Calle 38 Sur #78-10, Kennedy\",\n  \"fecha\": \"2026-12-22 10:00:00\",\n  \"publicoObjetivo\": \"beneficiarios\",\n  \"vacantesVoluntarios\": 10,\n  \"vacantesBeneficiarios\": 25,\n  \"latitud\": 4.6215,\n  \"longitud\": -74.1520\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["events"]
+        }
+      }
+    },
+    {
+      "name": "CP-15b | Consultar Evento Creado (GET /api/events/:id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-15b: HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('CP-15b: Persiste vacantesVoluntarios = 0', () => {",
+              "  pm.expect(json.data.publicoObjetivo).to.eql('beneficiarios');",
+              "  pm.expect(json.data.vacantesVoluntarios).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/events/{{eventBenId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["events", "{{eventBenId}}"]
+        }
+      }
+    },
+    {
+      "name": "CP-19 | Crear Donación Monetaria como Admin (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CP-19: Donación creada HTTP 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('CP-19: success = true', () => pm.expect(json.success).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"donation\": {\n    \"usuarioId\": \"{{adminId}}\",\n    \"organizacionId\": \"{{orgId}}\",\n    \"descripcion\": \"Aporte monetario QA Postman\"\n  },\n  \"monetary\": {\n    \"metodo\": \"nequi\",\n    \"valor\": 50000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/donations/monetary",
+          "host": ["{{baseUrl}}"],
+          "path": ["donations", "monetary"]
+        }
+      }
+    }
+  ]
+}
