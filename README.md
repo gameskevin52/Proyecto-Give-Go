@@ -10,10 +10,14 @@ El proyecto está organizado en una arquitectura modular limpia y desacoplada co
 
 ```text
 giveandgo/
-├── database/            # Infraestructura de datos MySQL, esquemas, migraciones y seeds
-├── backend/             # API REST en Node.js / Express / TypeScript con autenticación JWT
-├── frontend_web/        # Aplicación web SPA en React 18, Vite y Tailwind CSS
-├── frontend_mobile/     # Aplicación móvil en React Native (Expo) con arquitectura por features
+├── database/            # Infraestructura MySQL/TiDB, esquema consolidado (giveandgo_full_xampp.sql) y seeds
+├── scripts/             # Utilidad ETL de migración hacia la nube (migrate_cloud_db.ts / npm run db:migrate)
+├── backend/             # API REST en Node.js / Express / TypeScript (JWT, bcryptjs, SMTP OTP)
+├── netlify/functions/   # Adaptador serverless-http (api.ts) para ejecución de la API en Netlify Functions
+├── frontend_web/        # Aplicación web SPA en React 18, Vite, Tailwind CSS y Leaflet
+├── frontend_mobile/     # App móvil React Native (Expo SDK 52 + EAS APK) conectada a producción
+├── documentacion_entrega/ # Paquete oficial SENA / IEEE / ISO 25010 actualizado a producción
+├── netlify.toml         # Reglas de CDN, esbuild Functions y enrutamiento /api/*
 ├── .gitignore           # Exclusiones globales de Git
 └── README.md            # Documentación general del ecosistema Give&Go
 ```
@@ -31,11 +35,11 @@ giveandgo/
 * **Documentación detallada**: Ver [`database/README.md`](./database/README.md).
 
 ### 2. `backend/`
-* **Propósito**: Servidor API RESTful para la lógica de negocio, seguridad, autenticación (JWT/bcrypt) y persistencia.
-* **Tecnologías**: Node.js, Express, TypeScript, MySQL2, Helmet, CORS, Express-Validator.
+* **Propósito**: Servidor API RESTful para la lógica de negocio, seguridad, autenticación (`JWT`/`bcryptjs`), recuperación OTP (`password_resets` + Gmail SMTP `:465`) y persistencia.
+* **Tecnologías**: Node.js, Express, TypeScript, MySQL2, Helmet, CORS, Express-Validator, `serverless-http`.
 * **Características**:
   * Control de acceso basado en roles (RBAC): Administrador, Organización, Voluntario, Beneficiario.
-  * Modo dual de base de datos: Conexión nativa MySQL con fallback automático en memoria para entornos de desarrollo.
+  * Modo Cloud & Local: Conexión TLS (`DB_SSL=true`, puerto `4000`) hacia **TiDB Cloud Serverless** en producción sobre Netlify Functions, y compatibilidad local con XAMPP (`:3306`) o `fallback_db.json` en desarrollo.
 * **Documentación detallada**: Ver [`backend/README.md`](./backend/README.md).
 
 ### 3. `frontend_web/`
@@ -62,36 +66,49 @@ giveandgo/
 
 ---
 
-## 🚀 Guía de Inicio Rápido
+## 🌐 Entorno en Producción (Desplegado)
 
-### Prerrequisitos
-* Node.js v18 o superior
-* npm v9 o superior (o bun / yarn)
-* Servidor MySQL (opcional, disponible fallback automático en desarrollo)
+* **Portal Web Oficial**: [`https://giveandgoco.netlify.app`](https://giveandgoco.netlify.app) (Netlify Edge CDN)
+* **API REST Serverless**: [`https://giveandgoco.netlify.app/api`](https://giveandgoco.netlify.app/api) (Netlify Functions vía `netlify/functions/api.ts`)
+* **Salud y Diagnóstico BD**: [`https://giveandgoco.netlify.app/api/health`](https://giveandgoco.netlify.app/api/health)
+* **Base de Datos Cloud**: **TiDB Cloud Serverless** (`giveandgo_v2`, puerto `4000`, `DB_SSL=true`)
+* **Correo Oficial de Soporte / OTP**: `soportegiveandgo@gmail.com`
 
 ---
 
-### Opción A: Ejecución Unificada del Ecosistema
+## 🚀 Guía de Despliegue Cloud y Desarrollo Local
 
-Desde la raíz del proyecto, puedes iniciar el ecosistema full-stack integrado:
+### Prerrequisitos
+* Node.js v20 LTS (o v18+) y npm v9+
+* Cuenta de TiDB Cloud Serverless (producción) o XAMPP MySQL (desarrollo local)
+
+---
+
+### Opción A: Migración y Despliegue en Producción (Netlify + TiDB Cloud)
 
 ```bash
-# Instalar dependencias
+# 1. Instalar dependencias y migrar base de datos hacia TiDB Cloud Serverless (:4000 TLS)
 npm install
+npm run db:migrate
 
-# Iniciar servidor backend y frontend web simultáneamente (puerto 3000)
-npm run dev
+# 2. Validar tipos, pruebas y compilar bundle Web (frontend_web/dist)
+npm run lint && npm test && npm run build:netlify
 
-# Compilar para producción
-npm run build
-
-# Iniciar en modo producción
-npm start
+# 3. Importar .env y desplegar CDN + Functions en Netlify
+npx netlify-cli env:import .env
+npx netlify-cli deploy --prod --dir=frontend_web/dist --functions=netlify/functions
 ```
 
-* **Frontend Web**: [http://localhost:3000](http://localhost:3000)
-* **Backend API REST**: [http://localhost:3000/api](http://localhost:3000/api)
-* **Salud del Servidor**: [http://localhost:3000/api/health](http://localhost:3000/api/health)
+### Opción B: Ejecución Unificada en Desarrollo Local (`localhost:3000`)
+
+```bash
+# Iniciar servidor Express + Vite middlewares simultáneamente en entorno local
+npm run dev
+```
+
+* **Frontend Web Local**: `http://localhost:3000`
+* **Backend API Local**: `http://localhost:3000/api`
+* **Salud Local**: `http://localhost:3000/api/health`
 
 ---
 
@@ -124,12 +141,14 @@ npm run dev
 # El frontend web se abrirá en http://localhost:5173
 ```
 
-#### 4. Levantar la Aplicación Móvil (`frontend_mobile/`)
+#### 4. Levantar o Compilar la Aplicación Móvil (`frontend_mobile/`)
 ```bash
 cd frontend_mobile
 npm install
+# Pruebas con Expo Go (apunta a https://giveandgoco.netlify.app/api por defecto)
 npx expo start
-# Escanear el código QR con Expo Go en Android/iOS o presionar 'a' para emulador Android
+# Generar APK Android en Expo EAS (owner: gameskevin52)
+npm run build:apk
 ```
 
 ---

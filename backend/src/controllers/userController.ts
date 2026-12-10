@@ -766,7 +766,7 @@ export const UserController = {
           });
         }
 
-        const isValid = verifyResetCode(normalizedEmail, codeToVerify);
+        const isValid = await verifyResetCode(normalizedEmail, codeToVerify);
         if (!isValid) {
           return res.status(400).json({
             success: false,
@@ -785,7 +785,7 @@ export const UserController = {
         }
 
         // Consumir el código para que no se use de nuevo
-        consumeResetCode(normalizedEmail, codeToVerify);
+        await consumeResetCode(normalizedEmail, codeToVerify);
 
         return res.status(200).json({
           success: true,
@@ -797,7 +797,7 @@ export const UserController = {
       // CASO 2: Solo verificación previa de código
       if (codigo || token) {
         const codeToVerify = (codigo || token || '').toString().trim();
-        const isValid = verifyResetCode(normalizedEmail, codeToVerify);
+        const isValid = await verifyResetCode(normalizedEmail, codeToVerify);
         if (!isValid) {
           return res.status(400).json({
             success: false,

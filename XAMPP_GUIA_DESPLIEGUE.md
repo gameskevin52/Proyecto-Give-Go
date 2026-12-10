@@ -1,6 +1,6 @@
-# 🚀 Guía Completa de Conexión y Despliegue con XAMPP (Give&Go)
+# 🚀 Guía de Entorno Local con XAMPP (Desarrollo Give&Go)
 
-Esta guía explica paso a paso cómo descargar, configurar la base de datos en **XAMPP / phpMyAdmin**, levantar el backend con **Node.js + Express** y ejecutar la aplicación web y móvil.
+> 🌐 **Nota de Producción:** El entorno oficial desplegado de **Give&Go** opera en la nube sobre **Netlify** ([`https://giveandgoco.netlify.app`](https://giveandgoco.netlify.app)) y **TiDB Cloud Serverless** (`:4000` TLS, migrado con `npm run db:migrate`). Utiliza esta guía únicamente si deseas levantar una copia local de pruebas en **XAMPP / phpMyAdmin** (`localhost:3000`).
 
 ---
 
@@ -62,7 +62,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=465
 SMTP_SECURE=true
 SMTP_USER=soportegiveandgo@gmail.com
-SMTP_PASS=yjwzcrjudqogsemx
+SMTP_PASS=<TU_APP_PASSWORD_GMAIL_16_CARACTERES>
 EMAIL_FROM="Give&Go Soporte <soportegiveandgo@gmail.com>"
 FRONTEND_URL=http://localhost:3000
 ```

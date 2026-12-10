@@ -21,6 +21,7 @@ import {
   Phone
 } from 'lucide-react';
 import { LocationPicker } from '../components/LocationPicker';
+import { BrandIcon } from '../components/BrandLogo';
 
 interface RegisterFormData {
   rol: 'voluntario' | 'beneficiario' | 'organizacion';
@@ -214,8 +215,9 @@ export const Register: React.FC = () => {
           {/* Logo Branding */}
           <div>
             <Link to="/" className="inline-flex items-center space-x-2 group mb-4">
-              <span className="text-3xl font-black text-neutral-950 tracking-tight flex items-center gap-2">
-                <span className="text-brand">❤️</span> Give<span className="text-brand">&amp;Go</span>
+              <span className="text-3xl font-black text-neutral-950 tracking-tight flex items-center gap-2.5">
+                <BrandIcon className="w-9 h-9" />
+                <span>Give<span className="text-brand">&amp;Go</span></span>
               </span>
             </Link>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 leading-tight tracking-tight mt-2">
@@ -234,8 +236,8 @@ export const Register: React.FC = () => {
             {/* Ilustración de Red Social Solidaria */}
             <div className="relative z-10 flex flex-col items-center text-center space-y-4 my-2">
               <div className="relative">
-                <div className="w-20 h-20 rounded-3xl bg-white shadow-md flex items-center justify-center border border-red-100 text-brand">
-                  <Heart className="w-10 h-10 fill-brand/20 text-brand" />
+                <div className="w-20 h-20 rounded-3xl bg-white shadow-md flex items-center justify-center border border-red-100 p-3">
+                  <BrandIcon className="w-full h-full" />
                 </div>
                 {/* Micro badges flotantes */}
                 <div className="absolute -top-2 -right-6 bg-white border border-neutral-200 rounded-full px-2.5 py-1 shadow-xs flex items-center gap-1.5 text-[11px] font-bold text-neutral-800">

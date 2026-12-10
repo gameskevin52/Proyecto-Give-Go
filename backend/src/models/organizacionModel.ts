@@ -1,13 +1,12 @@
-// INTERACTUA CON LA BASE DE DATOS TRABAJA CON EL CRUD PERO A NIVEL BASE DATOS CAMBIOS SE VEN REFLEJADOS AQUI 
 import { db } from '../config/db';
-// Estructura de la tabla organizacion
+
 export interface OrganizacionDB {
   id_organizacion: number;
   nombre: string;
   direccion?: string;
   telefono?: string;
   correo: string;
-  password?: string;// ? quiere decir que es null o no existe
+  password?: string;
   descripcion?: string;
   estado: number; // 1 = activo, 0 = inactivo
   fecha_registro?: string;
@@ -133,7 +132,7 @@ export const OrganizacionModel = {
       return nextId;
     }
   },
-// Actualizar org
+
   async update(id: number, data: Partial<Omit<OrganizacionDB, 'id_organizacion' | 'fecha_registro'>>): Promise<boolean> {
     const allowedColumns = [
       'nombre', 'nit', 'representante_legal', 'id_categoria', 'categoria',
@@ -174,7 +173,7 @@ export const OrganizacionModel = {
       return true;
     }
   },
-//Eliminar org 
+
   async delete(id: number): Promise<boolean> {
     if (db.isMySQLConnected()) {
       const [result] = await db.query('DELETE FROM organizaciones WHERE id_organizacion = ?', [id]);

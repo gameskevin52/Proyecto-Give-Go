@@ -4,19 +4,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { ENV } from './env';
 
-// Detect base URL based on runtime (Expo Go, Physical Device, Emulator, Web)
+// Detect base URL based on runtime (APK Production, Expo Go, Emulator, Web)
 export const resolveBaseUrl = (): string => {
-  // 1. Variable de entorno explícita (Expo SDK 49+)
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
+  // 1. Variable de entorno explícita (Expo SDK 49+ / EAS Build)
+  const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (envUrl && !envUrl.includes('TU-SITIO')) {
+    return envUrl.replace(/\/+$/, '');
   }
 
-  // 2. Navegador Web / AI Studio Preview
+  // 2. URL configurada en app.json -> expo.extra.apiUrl (APK compilado)
+  const extraUrl = (Constants.expoConfig?.extra?.apiUrl as string | undefined)?.trim();
+  if (extraUrl && !extraUrl.includes('TU-SITIO')) {
+    return extraUrl.replace(/\/+$/, '');
+  }
+
+  // 3. Navegador Web / Preview
   if (typeof window !== 'undefined' && window.location && window.location.origin) {
     return `${window.location.origin}/api`;
   }
 
-  // 3. Detección automática de IP en Expo Go (Dispositivo Físico conectado por WiFi a la PC)
+  // 4. Detección automática de IP en Expo Go (Dispositivo Físico conectado por WiFi a la PC)
   const hostUri = Constants.expoConfig?.hostUri || (Constants as any).manifest?.debuggerHost || (Constants as any).manifest2?.extra?.expoGo?.debuggerHost;
   if (hostUri) {
     const ip = hostUri.split(':')[0];
@@ -25,12 +32,12 @@ export const resolveBaseUrl = (): string => {
     }
   }
 
-  // 4. Emuladores nativos
+  // 5. Emuladores nativos
   if (Platform.OS === 'android') {
     return 'http://10.0.2.2:3000/api'; // Loopback del emulador Android hacia la máquina anfitrión
   }
 
-  // 5. Simulador iOS o por defecto
+  // 6. Simulador iOS o por defecto
   return 'http://localhost:3000/api';
 };
 

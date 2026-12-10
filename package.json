@@ -11,11 +11,16 @@
     "dev": "tsx backend/src/server.ts",
     "mobile": "npm --prefix frontend_mobile start",
     "build": "vite build frontend_web && esbuild backend/src/server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build:netlify": "vite build frontend_web",
+    "deploy:netlify": "npx netlify-cli deploy --prod",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "tsx --test tests/giveandgo_qa.test.ts",
+    "db:migrate": "tsx scripts/migrate_cloud_db.ts"
   },
   "dependencies": {
+    "@netlify/functions": "^6.1.2",
     "@tailwindcss/vite": "^4.1.11",
     "@types/cookie-parser": "^1.4.10",
     "@types/leaflet": "^1.9.22",
@@ -42,6 +47,7 @@
     "react-is": "^19.3.1",
     "react-router-dom": "^6.23.1",
     "recharts": "^3.10.1",
+    "serverless-http": "^4.0.0",
     "sqlite3": "^5.1.7",
     "tailwindcss": "^4.1.11"
   },

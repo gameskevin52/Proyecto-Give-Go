@@ -29,6 +29,8 @@ import {
   QrCode
 } from 'lucide-react';
 import { Evento, Organizacion } from '../types';
+import { ApkDownloadModal, handleApkDownload } from '../components/ApkDownloadModal';
+import { BrandIcon } from '../components/BrandLogo';
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
@@ -43,47 +45,30 @@ export const Home: React.FC = () => {
   const [orgEventCounts, setOrgEventCounts] = useState<Record<string, number>>({});
   const [activeTestimonialTab, setActiveTestimonialTab] = useState<'todos' | 'voluntario' | 'beneficiario' | 'organizacion'>('todos');
   const [isLoadingData, setIsLoadingData] = useState(true);
+  const [isApkModalOpen, setIsApkModalOpen] = useState(false);
 
   useEffect(() => {
     async function loadHomeData() {
       setIsLoadingData(true);
       try {
-        let volunteers = 0;
-        try {
-          volunteers = await UserService.getVolunteersCount();
-        } catch (e) {
-          console.error("Error fetching volunteers count:", e);
-        }
-        
-        let orgsCount = 0;
-        let allOrgs: Organizacion[] = [];
-        try {
-          allOrgs = await OrganizationService.getAll();
-          orgsCount = allOrgs.length;
-        } catch (e) {
-          console.error("Error fetching organizations:", e);
-        }
+        const [volRes, orgRes, evtRes, donRes] = await Promise.allSettled([
+          UserService.getVolunteersCount(),
+          OrganizationService.getAll(),
+          EventService.getAll(),
+          DonationService.getAll(),
+        ]);
 
-        let activeEvents = 0;
-        let allEvents: Evento[] = [];
-        try {
-          allEvents = await EventService.getAll();
-          activeEvents = allEvents.filter(e => e.estado === 'activo').length;
-        } catch (e) {
-          console.error("Error fetching events:", e);
-        }
+        const volunteers = volRes.status === 'fulfilled' ? volRes.value : 0;
+        const allOrgs: Organizacion[] = orgRes.status === 'fulfilled' ? orgRes.value : [];
+        const allEvents: Evento[] = evtRes.status === 'fulfilled' ? evtRes.value : [];
+        const allDonations = donRes.status === 'fulfilled' ? donRes.value : [];
 
-        let totalMonetary = 0;
-        try {
-          const allDonations = await DonationService.getAll();
-          totalMonetary = allDonations
-            .filter(d => d.tipo === 'monetaria' && d.monetaria)
-            .reduce((sum, d) => sum + (d.monetaria?.valor || 0), 0);
-        } catch (e) {
-          console.error("Error fetching donations:", e);
-        }
+        const orgsCount = allOrgs.length;
+        const activeEvents = allEvents.filter(e => e.estado === 'activo').length;
+        const totalMonetary = allDonations
+          .filter(d => d.tipo === 'monetaria' && d.monetaria)
+          .reduce((sum, d) => sum + (d.monetaria?.valor || 0), 0);
 
-        // Mapeo de cantidad de eventos por organización
         const counts: Record<string, number> = {};
         allEvents.forEach(evt => {
           if (evt.organizacionId) {
@@ -245,11 +230,11 @@ export const Home: React.FC = () => {
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white">Ecosistema Solidario</h3>
-                    <p className="text-[11px] text-red-200">Comunidad activa en Bogotá D.C.</p>
+                    <p className="text-sm font-bold text-white">Ecosistema Solidario</p>
+                    <p className="text-[11px] text-red-100">Comunidad activa en Bogotá D.C.</p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   En línea
                 </span>
@@ -257,7 +242,7 @@ export const Home: React.FC = () => {
 
               {/* Acceso Rápido a Roles */}
               <div className="space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-red-200">¿Cómo deseas formar parte?</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-red-100">¿Cómo deseas formar parte?</p>
                 
                 <Link 
                   to="/register?role=vol" 
@@ -265,14 +250,14 @@ export const Home: React.FC = () => {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center font-bold text-xs">
-                      <Heart className="w-4 h-4 fill-white" />
+                      <Heart className="w-4 h-4 fill-white" aria-hidden="true" />
                     </div>
                     <div className="text-left">
-                      <h4 className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors">Voluntario</h4>
-                      <p className="text-[11px] text-red-200">Dona tiempo y habilidades</p>
+                      <p className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors">Voluntario</p>
+                      <p className="text-[11px] text-red-100">Dona tiempo y habilidades</p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-red-300 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-red-200 group-hover:text-white group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                 </Link>
 
                 <Link 
@@ -281,14 +266,14 @@ export const Home: React.FC = () => {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-200 flex items-center justify-center font-bold text-xs">
-                      <Building2 className="w-4 h-4" />
+                      <Building2 className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="text-left">
-                      <h4 className="text-xs font-bold text-white group-hover:text-blue-200 transition-colors">Organización / ONG</h4>
-                      <p className="text-[11px] text-red-200">Publica causas y gestiona apoyo</p>
+                      <p className="text-xs font-bold text-white group-hover:text-blue-200 transition-colors">Organización / ONG</p>
+                      <p className="text-[11px] text-red-100">Publica causas y gestiona apoyo</p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-red-300 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-red-200 group-hover:text-white group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                 </Link>
 
                 <Link 
@@ -297,14 +282,14 @@ export const Home: React.FC = () => {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-200 flex items-center justify-center font-bold text-xs">
-                      <HeartHandshake className="w-4 h-4" />
+                      <HeartHandshake className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="text-left">
-                      <h4 className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors">Beneficiario</h4>
-                      <p className="text-[11px] text-red-200">Solicita asistencia comunitaria</p>
+                      <p className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors">Beneficiario</p>
+                      <p className="text-[11px] text-red-100">Solicita asistencia comunitaria</p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-red-300 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-red-200 group-hover:text-white group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -318,43 +303,43 @@ export const Home: React.FC = () => {
          ========================================================= */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         <div className="bg-white border border-neutral-200/80 p-6 rounded-3xl text-center shadow-xs hover:border-red-200 hover:shadow-md transition-all duration-300 group">
-          <div className="w-12 h-12 bg-red-50 text-brand rounded-2xl flex items-center justify-center mx-auto mb-3 border border-red-100 group-hover:scale-110 transition-transform">
-            <Users className="w-6 h-6" />
+          <div className="w-12 h-12 bg-red-50 text-red-700 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-red-100 group-hover:scale-110 transition-transform">
+            <Users className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h4 className="text-3xl font-black text-neutral-900 font-display tracking-tight">
+          <p className="text-3xl font-black text-neutral-900 font-display tracking-tight">
             {stats.volunteers}+
-          </h4>
-          <p className="text-xs text-neutral-500 font-bold uppercase tracking-wider mt-1">Voluntarios Registrados</p>
+          </p>
+          <p className="text-xs text-neutral-600 font-bold uppercase tracking-wider mt-1">Voluntarios Registrados</p>
         </div>
 
         <div className="bg-white border border-neutral-200/80 p-6 rounded-3xl text-center shadow-xs hover:border-blue-200 hover:shadow-md transition-all duration-300 group">
-          <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-100 group-hover:scale-110 transition-transform">
-            <ShieldCheck className="w-6 h-6" />
+          <div className="w-12 h-12 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-100 group-hover:scale-110 transition-transform">
+            <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h4 className="text-3xl font-black text-neutral-900 font-display tracking-tight">
+          <p className="text-3xl font-black text-neutral-900 font-display tracking-tight">
             {stats.organizations}
-          </h4>
-          <p className="text-xs text-neutral-500 font-bold uppercase tracking-wider mt-1">Organizaciones Aliadas</p>
+          </p>
+          <p className="text-xs text-neutral-600 font-bold uppercase tracking-wider mt-1">Organizaciones Aliadas</p>
         </div>
 
         <div className="bg-white border border-neutral-200/80 p-6 rounded-3xl text-center shadow-xs hover:border-emerald-200 hover:shadow-md transition-all duration-300 group">
-          <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-emerald-100 group-hover:scale-110 transition-transform">
-            <Calendar className="w-6 h-6" />
+          <div className="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-emerald-100 group-hover:scale-110 transition-transform">
+            <Calendar className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h4 className="text-3xl font-black text-neutral-900 font-display tracking-tight">
+          <p className="text-3xl font-black text-neutral-900 font-display tracking-tight">
             {stats.events}
-          </h4>
-          <p className="text-xs text-neutral-500 font-bold uppercase tracking-wider mt-1">Eventos Activos</p>
+          </p>
+          <p className="text-xs text-neutral-600 font-bold uppercase tracking-wider mt-1">Eventos Activos</p>
         </div>
 
         <div className="bg-white border border-neutral-200/80 p-6 rounded-3xl text-center shadow-xs hover:border-amber-200 hover:shadow-md transition-all duration-300 group">
-          <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-100 group-hover:scale-110 transition-transform">
-            <Award className="w-6 h-6" />
+          <div className="w-12 h-12 bg-amber-50 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-100 group-hover:scale-110 transition-transform">
+            <Award className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h4 className="text-2xl sm:text-3xl font-black text-neutral-900 font-display tracking-tight truncate">
+          <p className="text-2xl sm:text-3xl font-black text-neutral-900 font-display tracking-tight truncate">
             {formatCOP(stats.donationsVal)}
-          </h4>
-          <p className="text-xs text-neutral-500 font-bold uppercase tracking-wider mt-1">Fondos Recaudados</p>
+          </p>
+          <p className="text-xs text-neutral-600 font-bold uppercase tracking-wider mt-1">Fondos Recaudados</p>
         </div>
       </section>
 
@@ -363,13 +348,13 @@ export const Home: React.FC = () => {
          ========================================================= */}
       <section className="bg-neutral-50 border border-neutral-200/80 rounded-3xl p-8 sm:p-12 space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand bg-red-50 px-3 py-1 rounded-full border border-red-100">
+          <span className="text-xs font-bold uppercase tracking-widest text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-100">
             Paso a Paso
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-neutral-950 font-display tracking-tight">
             ¿Cómo funciona Give&amp;Go?
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
             Una plataforma diseñada para simplificar la conexión entre voluntarios, comunidades y causas sociales.
           </p>
         </div>
@@ -440,13 +425,13 @@ export const Home: React.FC = () => {
          ========================================================= */}
       <section className="space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand bg-red-50 px-3 py-1 rounded-full border border-red-100">
+          <span className="text-xs font-bold uppercase tracking-widest text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-100">
             Roles de la comunidad
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-neutral-950 font-display tracking-tight">
             Diseñado para cada participante del ecosistema
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
             Cada rol cuenta con herramientas especializadas dentro del panel de control de Give&amp;Go.
           </p>
         </div>
@@ -554,22 +539,22 @@ export const Home: React.FC = () => {
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200 pb-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand">Actividades recientes</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-red-700">Actividades recientes</span>
             <h2 className="text-2xl font-black text-neutral-950 font-display tracking-tight">
               Eventos Solidarios Destacados
             </h2>
           </div>
           <Link 
             to="/events" 
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-brand-hover uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:text-red-800 uppercase tracking-wider"
           >
             <span>Ver todos los eventos</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
 
         {featuredEvents.length === 0 ? (
-          <div className="bg-white border border-neutral-200 rounded-2xl p-8 text-center text-xs text-neutral-500">
+          <div className="bg-white border border-neutral-200 rounded-2xl p-8 text-center text-xs text-neutral-600">
             No hay eventos activos destacados en este momento.
           </div>
         ) : (
@@ -601,28 +586,28 @@ export const Home: React.FC = () => {
                     {evt.descripcion}
                   </p>
 
-                  <div className="space-y-2 pt-2 border-t border-neutral-100 text-xs text-neutral-500 font-medium">
+                  <div className="space-y-2 pt-2 border-t border-neutral-100 text-xs text-neutral-600 font-medium">
                     <div className="flex items-center gap-2 text-neutral-700">
-                      <Building2 className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                      <Building2 className="w-3.5 h-3.5 text-neutral-500 shrink-0" aria-hidden="true" />
                       <span className="truncate">Organiza: <span className="font-bold text-neutral-900">{evt.organizacionNombre || 'Organización'}</span></span>
                     </div>
 
                     {evt.direccion && (
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-neutral-500 shrink-0" aria-hidden="true" />
                         <span className="truncate">{evt.direccion}</span>
                       </div>
                     )}
 
                     <div className="grid grid-cols-2 gap-2 pt-1">
-                      <div className="bg-red-50/60 p-2 rounded-xl text-center border border-red-100">
-                        <span className="block text-[10px] text-neutral-400 uppercase font-bold">Voluntarios</span>
-                        <span className="text-xs font-black text-brand">{evt.vacantesVoluntarios || 10} vacantes</span>
+                      <div className="bg-red-50/70 p-2 rounded-xl text-center border border-red-100">
+                        <span className="block text-[10px] text-neutral-600 uppercase font-bold">Voluntarios</span>
+                        <span className="text-xs font-black text-red-700">{evt.vacantesVoluntarios || 10} vacantes</span>
                       </div>
 
-                      <div className="bg-amber-50/60 p-2 rounded-xl text-center border border-amber-100">
-                        <span className="block text-[10px] text-neutral-400 uppercase font-bold">Beneficiarios</span>
-                        <span className="text-xs font-black text-amber-700">{evt.vacantesBeneficiarios || 20} cupos</span>
+                      <div className="bg-amber-50/70 p-2 rounded-xl text-center border border-amber-100">
+                        <span className="block text-[10px] text-neutral-600 uppercase font-bold">Beneficiarios</span>
+                        <span className="text-xs font-black text-amber-800">{evt.vacantesBeneficiarios || 20} cupos</span>
                       </div>
                     </div>
                   </div>
@@ -676,7 +661,7 @@ export const Home: React.FC = () => {
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-neutral-900">{org.nombre}</h3>
-                        <p className="text-[11px] text-neutral-400 font-medium">
+                        <p className="text-[11px] text-neutral-600 font-medium">
                           {org.localidad || 'Kennedy, Bogotá'}
                         </p>
                       </div>
@@ -688,11 +673,11 @@ export const Home: React.FC = () => {
                   </div>
 
                   <div className="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
-                    <span className="text-neutral-500 font-medium">
+                    <span className="text-neutral-600 font-medium">
                       <strong className="text-neutral-900">{eventsCount}</strong> {eventsCount === 1 ? 'evento creado' : 'eventos creados'}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-100">
-                      <ShieldCheck className="w-3 h-3" /> Verificada
+                      <ShieldCheck className="w-3 h-3" aria-hidden="true" /> Verificada
                     </span>
                   </div>
                 </div>
@@ -721,6 +706,7 @@ export const Home: React.FC = () => {
             {(['todos', 'voluntario', 'beneficiario', 'organizacion'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setActiveTestimonialTab(tab)}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-all cursor-pointer ${
                   activeTestimonialTab === tab
@@ -743,12 +729,12 @@ export const Home: React.FC = () => {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-amber-300">
+                  <div className="flex items-center gap-1 text-amber-300" aria-label={`Calificación: ${item.stars} de 5 estrellas`}>
                     {[...Array(item.stars)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-amber-300" />
+                      <Star key={i} className="w-3.5 h-3.5 fill-amber-300" aria-hidden="true" />
                     ))}
                   </div>
-                  <Quote className="w-6 h-6 text-red-400/40" />
+                  <Quote className="w-6 h-6 text-red-300/60" aria-hidden="true" />
                 </div>
                 <p className="text-xs sm:text-sm text-red-50 italic leading-relaxed">
                   "{item.quote}"
@@ -760,8 +746,8 @@ export const Home: React.FC = () => {
                   {item.avatar}
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white">{item.name}</h4>
-                  <p className="text-[10px] text-red-200 font-medium">{item.roleLabel} • {item.location}</p>
+                  <p className="text-xs font-bold text-white">{item.name}</p>
+                  <p className="text-[10px] text-red-100 font-medium">{item.roleLabel} • {item.location}</p>
                 </div>
               </div>
             </div>
@@ -774,13 +760,13 @@ export const Home: React.FC = () => {
          ========================================================= */}
       <section className="space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand bg-red-50 px-3 py-1 rounded-full border border-red-100">
+          <span className="text-xs font-bold uppercase tracking-widest text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-100">
             Valores de la plataforma
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-neutral-950 font-display tracking-tight">
             ¿Por qué elegir Give&amp;Go?
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
             Nuestros principios fundamentales garantizan seguridad, transparencia e impacto real.
           </p>
         </div>
@@ -868,8 +854,8 @@ export const Home: React.FC = () => {
               {/* Screen Mockup */}
               <div className="bg-white rounded-[32px] p-4 text-neutral-900 space-y-3.5 border border-neutral-200">
                 <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
-                  <span className="text-xs font-black text-neutral-950 flex items-center gap-1">
-                    <span className="text-red-600">❤️</span> Give&Go Mobile
+                  <span className="text-xs font-black text-neutral-950 flex items-center gap-1.5">
+                    <BrandIcon className="w-4 h-4" /> Give&Go Mobile
                   </span>
                   <span className="text-[9px] font-extrabold uppercase bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
                     Android Native
@@ -894,18 +880,18 @@ export const Home: React.FC = () => {
                 </div>
 
                 {/* Bottom Bar Native */}
-                <div className="pt-2 border-t border-neutral-100 flex justify-around items-center text-neutral-400">
-                  <div className="text-center text-red-600">
-                    <Calendar className="w-4 h-4 mx-auto" />
-                    <span className="text-[8px] font-bold block mt-0.5">Eventos</span>
+                <div className="pt-2 border-t border-neutral-100 flex justify-around items-center text-neutral-600">
+                  <div className="text-center text-red-700">
+                    <Calendar className="w-4 h-4 mx-auto" aria-hidden="true" />
+                    <span className="text-[9px] font-bold block mt-0.5">Eventos</span>
                   </div>
                   <div className="text-center">
-                    <MapPin className="w-4 h-4 mx-auto" />
-                    <span className="text-[8px] font-medium block mt-0.5">Mapa</span>
+                    <MapPin className="w-4 h-4 mx-auto" aria-hidden="true" />
+                    <span className="text-[9px] font-medium block mt-0.5">Mapa</span>
                   </div>
                   <div className="text-center">
-                    <Heart className="w-4 h-4 mx-auto" />
-                    <span className="text-[8px] font-medium block mt-0.5">Postulaciones</span>
+                    <Heart className="w-4 h-4 mx-auto" aria-hidden="true" />
+                    <span className="text-[9px] font-medium block mt-0.5">Postulaciones</span>
                   </div>
                 </div>
               </div>
@@ -914,13 +900,13 @@ export const Home: React.FC = () => {
 
           {/* Información y Botones de Descarga */}
           <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/30 text-xs font-bold text-red-300">
-              <Smartphone className="w-4 h-4 text-red-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/30 text-xs font-bold text-red-200">
+              <Smartphone className="w-4 h-4 text-red-300" aria-hidden="true" />
               <span>Aplicación Móvil Oficial Android</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-white leading-tight">
-              Lleva la solidaridad en tu bolsillo con <span className="text-red-500">Give&amp;Go Mobile</span>
+              Lleva la solidaridad en tu bolsillo con <span className="text-red-400">Give&amp;Go Mobile</span>
             </h2>
 
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-normal">
@@ -929,15 +915,15 @@ export const Home: React.FC = () => {
 
             <div className="space-y-3">
               <div className="flex items-center gap-2.5 text-xs text-neutral-200">
-                <CheckCircle2 className="w-4 h-4 text-red-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
                 <span>Navegación fluida por Bottom Tabs nativa para Android</span>
               </div>
               <div className="flex items-center gap-2.5 text-xs text-neutral-200">
-                <CheckCircle2 className="w-4 h-4 text-red-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
                 <span>Misma cuenta y sincronización total en tiempo real con la base de datos MySQL</span>
               </div>
               <div className="flex items-center gap-2.5 text-xs text-neutral-200">
-                <CheckCircle2 className="w-4 h-4 text-red-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
                 <span>Gestión instantánea para Voluntarios, Beneficiarios y Organizaciones</span>
               </div>
             </div>
@@ -945,23 +931,23 @@ export const Home: React.FC = () => {
             {/* Acciones de Descarga */}
             <div className="pt-2 flex flex-wrap items-center gap-4">
               {/* Botón Descarga Directa APK */}
-              <a
-                href="/api/download/apk"
-                download="GiveAndGo.apk"
-                className="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-lg shadow-red-900/40 flex items-center gap-2.5 transition-all cursor-pointer border border-red-500"
+              <button
+                type="button"
+                onClick={() => handleApkDownload(() => setIsApkModalOpen(true))}
+                className="bg-red-700 hover:bg-red-800 text-white font-extrabold text-xs sm:text-sm py-3 px-6 rounded-2xl shadow-lg shadow-red-900/40 flex items-center gap-2.5 transition-all cursor-pointer border border-red-500"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Descargar APK para Android</span>
-              </a>
+              </button>
 
               {/* Botón Preparado para Google Play Store */}
-              <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-neutral-900 border border-neutral-700 text-xs text-neutral-400 font-bold">
+              <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-neutral-900 border border-neutral-700 text-xs text-neutral-300 font-bold">
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                 <span>Próximamente en Google Play Store</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-neutral-500 italic">
+            <p className="text-[11px] text-neutral-300 italic">
               * Compatible con Android 8.0+ (Oreo) o superior. Instalación segura mediante paquete APK oficial firmado.
             </p>
           </div>
@@ -1008,6 +994,7 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
+      <ApkDownloadModal open={isApkModalOpen} onClose={() => setIsApkModalOpen(false)} />
     </div>
   );
 };

@@ -1,34 +1,31 @@
 # Give&Go — Backend API (Node.js / Express / TypeScript)
 
-Módulo encargado de la API REST, autenticación, lógica de negocio y comunicación con la base de datos MySQL (con fallback resiliente en memoria para prototipado).
+Módulo encargado de la API REST, autenticación (`JWT` + `bcryptjs`), recuperación OTP (`password_resets` + Gmail SMTP `soportegiveandgo@gmail.com`), lógica de negocio y persistencia en **TiDB Cloud Serverless** (`:4000` TLS) sobre **Netlify Functions** (`netlify/functions/api.ts`), conservando compatibilidad local con puerto `3000`, XAMPP y `fallback_db.json`.
 
 ## Arquitectura del Backend
 
 ```text
 backend/
 ├── src/
-│   ├── config/          # Conexión DB (MySQL / Fallback) y entorno
-│   ├── controllers/     # Controladores HTTP de endpoints
-│   ├── middlewares/     # Auth JWT, validación de roles, manejador de errores
-│   ├── models/          # Modelos de datos y queries SQL
-│   ├── routes/          # Definición de rutas API REST
-│   ├── services/        # Lógica de negocio y operaciones desacopladas
-│   ├── utils/           # Encriptación, tokens JWT y logger de auditoría
+│   ├── config/          # Conexión TiDB Cloud (:4000 TLS) / MySQL XAMPP / Fallback + tabla password_resets
+│   ├── controllers/     # Controladores HTTP de endpoints (incl. verificación y reseteo OTP)
+│   ├── middlewares/     # Auth JWT, validación RBAC, manejador de errores
+│   ├── models/          # Modelos de datos y queries SQL parametrizadas (mysql2)
+│   ├── routes/          # Definición de 9 módulos REST (/api/*)
+│   ├── services/        # Lógica de negocio y envío SMTP (emailService.ts)
+│   ├── utils/           # Hashing bcryptjs (compatible Lambda), tokens JWT y logger de auditoría
 │   ├── validators/      # Reglas express-validator para payloads
-│   ├── app.ts           # Inicialización de Express y middlewares
-│   └── server.ts        # Punto de arranque, bind a 0.0.0.0 y puerto 3000
-├── tests/               # Pruebas automatizadas de API
-├── .env                 # Variables de entorno locales
+│   ├── app.ts           # Inicialización Express (expuesta vía netlify/functions/api.ts en producción)
+│   └── server.ts        # Punto de arranque local en puerto 3000 con Vite middleware
 ├── .env.example         # Plantilla de variables de entorno
-├── package.json         # Dependencias y scripts del backend
-└── README.md            # Documentación técnica del módulo
+└── package.json         # Workspaces y scripts del backend
 ```
 
 ## Endpoints Principales
 
-- `POST /api/users/login` — Autenticación de usuarios y emisión de JWT
-- `POST /api/users/register` — Registro de voluntarios y beneficiarios
-- `GET /api/events` — Catálogo público de convocatorias y voluntariados
+- `POST /api/users/login` / `register` / `forgot-password` / `verify-code` / `reset-password`
+- `GET /api/events` — Catálogo público y georreferenciado con segmentación `publico_objetivo`
 - `POST /api/donations` — Procesamiento de donaciones monetarias y en especie
-- `GET /api/organizations` — Directorio de ONGs y fundaciones verificadas
-- `GET /api/health` — Verificación de salud y estado del servidor
+- `GET /api/organizations` & `/api/verifications` — Directorio y validación documental de ONGs
+- `GET /api/download/apk` — Redirección o descarga del paquete Android APK cuando está configurado
+- `GET /api/health` — Diagnóstico de salud de la API y estado de conexión TiDB/MySQL (`mysqlConnected`)

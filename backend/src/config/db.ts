@@ -1,24 +1,40 @@
-//CONECTA LA BASE DE DATOS
-import mysql from 'mysql2/promise';// Permite consultas a la base de datos
-import fs from 'fs';//Sirve para leer, escribir o manipular archivos de la computadora aqui se usa para para leer y ecribir en el archivo de JSON de respaldo.
-import path from 'path';//Evita errores de rutas sin importar si se ejecuta el proyecto en Windows
-import bcrypt from 'bcrypt';//Incriptacion de contraseñas
+import mysql from 'mysql2/promise';
+import fs from 'fs';
+import path from 'path';
+import bcrypt from 'bcryptjs';
 
-// Es una configuracion que prepara los datos de acceso para conectarse a la base de datos
-const dbConfig = {
+// Detección de entorno serverless (Netlify Functions / AWS Lambda)
+const isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+
+// Configuración de variables de entorno con valores por defecto
+const useDbSsl = process.env.DB_SSL === 'true';
+const sslRejectUnauthorized = process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false';
+const dbConnectTimeout = parseInt(
+  process.env.DB_CONNECT_TIMEOUT || (useDbSsl ? '12000' : '2000'),
+  10
+);
+
+const dbConfig: mysql.PoolOptions = {
   host: process.env.DB_HOST || 'localhost',
   port: parseInt(process.env.DB_PORT || '3306', 10),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'giveandgo_v2',
-  connectionLimit: 10,
-  connectTimeout: 2000,
+  waitForConnections: true,
+  connectionLimit: isServerless ? 5 : 10,
+  enableKeepAlive: true,
+  connectTimeout: dbConnectTimeout,
+  ...(useDbSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: sslRejectUnauthorized } } : {}),
 };
 
-let pool: mysql.Pool | null = null;//Crea una variable llamada pool para guardar la conexión activa a MySQL
+let pool: mysql.Pool | null = null;
 let useFallback = true;
+let dbInitialized = false;
+let lastDbError: string | null = null;
 let fallbackData: any = {};
-const FALLBACK_FILE_PATH = path.join(process.cwd(), 'backend', 'src', 'data', 'fallback_db.json');
+const FALLBACK_FILE_PATH = isServerless
+  ? path.join('/tmp', 'giveandgo_fallback_db.json')
+  : path.join(process.cwd(), 'backend', 'src', 'data', 'fallback_db.json');
 
 // Inicializar el JSON de fallback con datos semilla
 const seedFallbackData = () => {
@@ -30,7 +46,6 @@ const seedFallbackData = () => {
       { id_categoria: 4, nombre: 'Medio Ambiente', descripcion: 'Reforestación de zonas verdes', estado: 1 },
       { id_categoria: 5, nombre: 'Económico', descripcion: 'Aportaciones monetarias', estado: 1 },
     ],
-    //Base de datos de falsa llena de datos de prueba
     usuarios: [
       {
         id_usuario: 1,
@@ -439,10 +454,14 @@ const seedFallbackData = () => {
   };
 };
 
-// Crear carpeta data si no existe
-const dataDir = path.dirname(FALLBACK_FILE_PATH);
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
+// Crear carpeta data si no existe (seguro ante sistemas de archivos read-only en serverless)
+try {
+  const dataDir = path.dirname(FALLBACK_FILE_PATH);
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+} catch {
+  // En entornos serverless read-only se mantiene el respaldo en memoria
 }
 
 // Cargar o guardar datos de fallback
@@ -465,8 +484,8 @@ const loadFallback = () => {
 const saveFallback = () => {
   try {
     fs.writeFileSync(FALLBACK_FILE_PATH, JSON.stringify(fallbackData, null, 2), 'utf-8');
-  } catch (e) {
-    console.error('Error writing to fallback database file', e);
+  } catch {
+    // Silenciar escritura en entornos de solo lectura; el estado en memoria permanece activo
   }
 };
 
@@ -505,33 +524,35 @@ async function checkAndRepairAdmin() {
       }
     }
 
-    // 2. Verificar en Fallback (siempre sincronizar fallback también)
-    const fallbackAdmin = fallbackData.usuarios.find((u: any) => u.correo.toLowerCase() === adminEmail);
-    if (!fallbackAdmin) {
-      console.log('El usuario administrador no existe en fallback. Creándolo...');
-      const nextId = fallbackData.usuarios.length > 0 ? Math.max(...fallbackData.usuarios.map((u: any) => u.id_usuario)) + 1 : 1;
-      fallbackData.usuarios.push({
-        id_usuario: nextId,
-        rol: 'Admin',
-        nombre1: 'Administrador',
-        apellido1: 'General',
-        correo: adminEmail,
-        password: correctHash,
-        telefono: '+57 300 123 4567',
-        estado: 1,
-        fecha_registro: new Date().toISOString()
-      });
-      saveFallback();
-      console.log('Usuario administrador creado con éxito en fallback.');
-    } else {
-      const isMatch = await bcrypt.compare(adminPassword, fallbackAdmin.password || '');
-      if (!isMatch) {
-        console.log('La contraseña del administrador no coincide en fallback. Actualizándola...');
-        fallbackAdmin.password = correctHash;
+    // 2. Verificar en Fallback (solo si el motor de respaldo está activo)
+    if (useFallback) {
+      const fallbackAdmin = fallbackData.usuarios.find((u: any) => u.correo.toLowerCase() === adminEmail);
+      if (!fallbackAdmin) {
+        console.log('El usuario administrador no existe en fallback. Creándolo...');
+        const nextId = fallbackData.usuarios.length > 0 ? Math.max(...fallbackData.usuarios.map((u: any) => u.id_usuario)) + 1 : 1;
+        fallbackData.usuarios.push({
+          id_usuario: nextId,
+          rol: 'Admin',
+          nombre1: 'Administrador',
+          apellido1: 'General',
+          correo: adminEmail,
+          password: correctHash,
+          telefono: '+57 300 123 4567',
+          estado: 1,
+          fecha_registro: new Date().toISOString()
+        });
         saveFallback();
-        console.log('Contraseña del administrador actualizada correctamente en fallback.');
+        console.log('Usuario administrador creado con éxito en fallback.');
       } else {
-        console.log('✔ Usuario administrador verificado y correcto en fallback.');
+        const isMatch = await bcrypt.compare(adminPassword, fallbackAdmin.password || '');
+        if (!isMatch) {
+          console.log('La contraseña del administrador no coincide en fallback. Actualizándola...');
+          fallbackAdmin.password = correctHash;
+          saveFallback();
+          console.log('Contraseña del administrador actualizada correctamente en fallback.');
+        } else {
+          console.log('✔ Usuario administrador verificado y correcto en fallback.');
+        }
       }
     }
   } catch (err) {
@@ -539,29 +560,59 @@ async function checkAndRepairAdmin() {
   }
 }
 
-// Intentar conectar a la base de datos MySQL (XAMPP / MariaDB / MySQL 8)
+// Intentar conectar a la base de datos MySQL (XAMPP / MariaDB / TiDB / MySQL 8)
 export const initDB = async () => {
+  if (dbInitialized && !useFallback && pool) {
+    return;
+  }
   if (process.env.DB_HOST && process.env.DB_USER) {
     try {
-      // 1. Intentar crear la base de datos automáticamente si no existe en XAMPP
-      try {
-        const rootConn = await mysql.createConnection({
-          host: dbConfig.host,
-          port: dbConfig.port,
-          user: dbConfig.user,
-          password: dbConfig.password,
-          connectTimeout: 2000,
-        });
-        await rootConn.query(`CREATE DATABASE IF NOT EXISTS \`${dbConfig.database}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
-        await rootConn.end();
-      } catch (initDbErr: any) {
-        // Continuar en caso de usuarios con permisos limitados a la base de datos específica
-      }
-
+      lastDbError = null;
       pool = mysql.createPool(dbConfig);
-      // Validar conexión con un simple ping
-      const connection = await pool.getConnection();
+      let connection: mysql.PoolConnection;
+      try {
+        connection = await pool.getConnection();
+      } catch (connErr: any) {
+        if (connErr?.code === 'ER_BAD_DB_ERROR') {
+          const rootConn = await mysql.createConnection({
+            host: dbConfig.host,
+            port: dbConfig.port,
+            user: dbConfig.user,
+            password: dbConfig.password,
+            connectTimeout: dbConnectTimeout,
+            ...(useDbSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: sslRejectUnauthorized } } : {}),
+          });
+          await rootConn.query(`CREATE DATABASE IF NOT EXISTS \`${dbConfig.database}\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
+          await rootConn.end();
+          connection = await pool.getConnection();
+        } else {
+          throw connErr;
+        }
+      }
       console.log(`✔ Conectado exitosamente a MySQL en ${dbConfig.host}:${dbConfig.port} (Base de datos: ${dbConfig.database})`);
+
+      // En entornos serverless, si las tablas migradas ya existen, evitar DDL redundante por arranque en frío
+      if (isServerless) {
+        const [existingTables]: any = await connection.query("SHOW TABLES LIKE 'usuarios'");
+        if (Array.isArray(existingTables) && existingTables.length > 0) {
+          await connection.query(`
+            CREATE TABLE IF NOT EXISTS password_resets (
+              id INT AUTO_INCREMENT PRIMARY KEY,
+              correo VARCHAR(150) NOT NULL,
+              code VARCHAR(16) NOT NULL,
+              token VARCHAR(128) NOT NULL,
+              expires_at BIGINT NOT NULL,
+              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+              INDEX idx_password_resets_correo (correo)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+          `);
+          connection.release();
+          useFallback = false;
+          await checkAndRepairAdmin();
+          dbInitialized = true;
+          return;
+        }
+      }
       
       // 2. Crear tablas principales si no existen
       await connection.query(`
@@ -818,6 +869,23 @@ export const initDB = async () => {
         console.warn('⚠ Advertencia: No se pudo verificar/crear la tabla seguimiento_eventos en MySQL:', e.message);
       }
 
+      // Asegurar tabla persistente para códigos de restablecimiento de contraseña (compatible con serverless)
+      try {
+        await connection.query(`
+          CREATE TABLE IF NOT EXISTS password_resets (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            correo VARCHAR(150) NOT NULL,
+            code VARCHAR(16) NOT NULL,
+            token VARCHAR(128) NOT NULL,
+            expires_at BIGINT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_password_resets_correo (correo)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        `);
+      } catch (e: any) {
+        console.warn('⚠ Advertencia: No se pudo verificar/crear la tabla password_resets en MySQL:', e.message);
+      }
+
       // Asegurar que la tabla de auditorías existe en MySQL
       try {
         await connection.query(`
@@ -872,22 +940,35 @@ export const initDB = async () => {
         await pool.end().catch(() => {});
         pool = null;
       }
-      console.log(`ℹ MySQL no disponible (${err?.code || 'sin conexión'}); iniciando con el motor de respaldo JSON.`);
+      lastDbError = err?.code || err?.message || 'Error de conexión MySQL';
+      console.log(`ℹ MySQL no disponible (${lastDbError}); iniciando con el motor de respaldo JSON.`);
       console.log('👉 Para usar XAMPP localmente: inicia MySQL en XAMPP e importa database/giveandgo_full_xampp.sql en phpMyAdmin.');
       useFallback = true;
     }
   } else {
+    lastDbError = 'Variables DB_HOST / DB_USER no configuradas en el entorno de ejecución';
     console.log('ℹ Variables de entorno MySQL no configuradas; iniciando con el motor de respaldo JSON.');
     useFallback = true;
   }
   
   // Garantizar que el administrador esté configurado y operativo en cualquier modo
   await checkAndRepairAdmin();
+  dbInitialized = true;
 };
 
 // Exponer métodos globales de consulta
 export const db = {
   isMySQLConnected: () => !useFallback,
+
+  getConnectionDiagnostics: () => ({
+    connected: !useFallback,
+    mode: useFallback ? 'fallback-json' : 'mysql',
+    hostConfigured: Boolean(process.env.DB_HOST),
+    userConfigured: Boolean(process.env.DB_USER),
+    sslEnabled: useDbSsl,
+    smtpConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+    lastError: useFallback ? lastDbError : null,
+  }),
   
   query: async (sql: string, params: any[] = []): Promise<any> => {
     if (!useFallback && pool) {

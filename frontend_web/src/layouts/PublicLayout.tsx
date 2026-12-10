@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/UI';
 import { Menu, X, User, LayoutDashboard, LogOut, Heart, Calendar, MapPin, ChevronDown, Smartphone, Download } from 'lucide-react';
+import { ApkDownloadModal, handleApkDownload } from '../components/ApkDownloadModal';
+import { BrandIcon } from '../components/BrandLogo';
 
 export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
@@ -10,6 +12,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const location = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isApkModalOpen, setIsApkModalOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -48,8 +51,9 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             {/* Logo a la izquierda */}
             <div className="flex-1 md:flex-none flex items-center">
               <Link to="/" className="flex items-center space-x-2.5">
-                <span className="text-2xl font-black text-neutral-950 tracking-tight flex items-center gap-1.5 hover:opacity-90 transition-opacity">
-                  <span className="text-brand">❤️</span> Give<span className="text-brand"><span>&amp;</span>Go</span>
+                <span className="text-2xl font-black text-neutral-950 tracking-tight flex items-center gap-2 hover:opacity-90 transition-opacity">
+                  <BrandIcon className="w-8 h-8" />
+                  <span>Give<span className="text-brand"><span>&amp;</span>Go</span></span>
                 </span>
               </Link>
             </div>
@@ -60,8 +64,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 to="/" 
                 className={`transition-all duration-200 py-1.5 border-b-2 font-semibold ${
                   location.pathname === '/' 
-                    ? 'text-brand border-brand font-bold' 
-                    : 'text-neutral-500 border-transparent hover:text-brand'
+                    ? 'text-red-700 border-red-700 font-bold' 
+                    : 'text-neutral-600 border-transparent hover:text-red-700'
                 }`}
               >
                 Inicio
@@ -70,8 +74,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 to="/events" 
                 className={`transition-all duration-200 py-1.5 border-b-2 font-semibold ${
                   location.pathname === '/events' 
-                    ? 'text-brand border-brand font-bold' 
-                    : 'text-neutral-500 border-transparent hover:text-brand'
+                    ? 'text-red-700 border-red-700 font-bold' 
+                    : 'text-neutral-600 border-transparent hover:text-red-700'
                 }`}
               >
                 Eventos
@@ -80,8 +84,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 to="/donations" 
                 className={`transition-all duration-200 py-1.5 border-b-2 font-semibold ${
                   location.pathname === '/donations' 
-                    ? 'text-brand border-brand font-bold' 
-                    : 'text-neutral-500 border-transparent hover:text-brand'
+                    ? 'text-red-700 border-red-700 font-bold' 
+                    : 'text-neutral-600 border-transparent hover:text-red-700'
                 }`}
               >
                 Donar
@@ -90,20 +94,20 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 to="/map" 
                 className={`transition-all duration-200 py-1.5 border-b-2 font-semibold ${
                   location.pathname === '/map' 
-                    ? 'text-brand border-brand font-bold' 
-                    : 'text-neutral-500 border-transparent hover:text-brand'
+                    ? 'text-red-700 border-red-700 font-bold' 
+                    : 'text-neutral-600 border-transparent hover:text-red-700'
                 }`}
               >
                 Mapa Solidario
               </Link>
-              <a 
-                href="/api/download/apk" 
-                download="GiveAndGo.apk"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-brand border border-red-200 hover:bg-brand hover:text-white font-bold text-xs transition-all shadow-2xs"
+              <button
+                type="button"
+                onClick={() => handleApkDownload(() => setIsApkModalOpen(true))}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-700 hover:text-white font-bold text-xs transition-all shadow-2xs cursor-pointer"
               >
-                <Smartphone className="w-3.5 h-3.5" />
+                <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>App Móvil</span>
-              </a>
+              </button>
             </nav>
 
             {/* Usuario a la derecha */}
@@ -120,9 +124,9 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                     </div>
                     <div className="text-left leading-none shrink-0">
                       <p className="text-xs font-semibold text-neutral-900">{user.nombre1}</p>
-                      <p className="text-[9px] text-neutral-400 font-bold uppercase tracking-widest mt-0.5">{roleLabels[user.rol]}</p>
+                      <p className="text-[10px] text-neutral-600 font-bold uppercase tracking-widest mt-0.5">{roleLabels[user.rol]}</p>
                     </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                    <ChevronDown className="w-3.5 h-3.5 text-neutral-600" aria-hidden="true" />
                   </button>
 
                   {/* Dropdown Menu - Modern dropdown with transition */}
@@ -130,7 +134,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                     <div className="absolute right-0 mt-2.5 w-56 bg-white border border-neutral-200/80 rounded-2xl shadow-lg py-2.5 z-50 animate-in fade-in-50 slide-in-from-top-3 duration-200">
                       <div className="px-4.5 py-2.5 border-b border-neutral-100 mb-1.5">
                         <p className="text-xs font-bold text-neutral-950 truncate">{user.nombre1} {user.apellido1 || ''}</p>
-                        <p className="text-[10px] text-neutral-400 font-medium truncate mt-0.5">{user.correo}</p>
+                        <p className="text-[10px] text-neutral-600 font-medium truncate mt-0.5">{user.correo}</p>
                       </div>
                       <Link
                         to={getDashboardPath()}
@@ -186,10 +190,13 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             {/* Mobile Menu Toggle */}
             <div className="flex md:hidden">
               <button
+                type="button"
                 onClick={() => setIsMobileOpen(!isMobileOpen)}
-                className="p-2.5 rounded-xl text-neutral-600 hover:text-neutral-950 hover:bg-neutral-50 focus:outline-none"
+                aria-label={isMobileOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+                aria-expanded={isMobileOpen}
+                className="p-2.5 rounded-xl text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
               >
-                {isMobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {isMobileOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -202,6 +209,17 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             <Link to="/events" onClick={() => setIsMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-neutral-800 hover:text-brand transition-colors">Eventos</Link>
             <Link to="/donations" onClick={() => setIsMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-neutral-800 hover:text-brand transition-colors">Donar</Link>
             <Link to="/map" onClick={() => setIsMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-neutral-800 hover:text-brand transition-colors">Mapa Solidario</Link>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileOpen(false);
+                handleApkDownload(() => setIsApkModalOpen(true));
+              }}
+              className="flex items-center gap-2 py-1.5 text-sm font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer"
+            >
+              <Smartphone className="w-4 h-4" aria-hidden="true" />
+              <span>App Móvil (Android APK)</span>
+            </button>
             <hr className="border-neutral-100" />
             
             {user ? (
@@ -254,51 +272,54 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
         <div className="max-w-7xl mx-auto px-6 sm:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
             <div className="md:col-span-1 space-y-4">
-              <span className="text-xl font-extrabold text-white tracking-tight">
-                ❤️ Give<span className="text-brand"><span>&amp;</span>Go</span>
+              <span className="text-xl font-extrabold text-white tracking-tight inline-flex items-center gap-2">
+                <span className="w-8 h-8 rounded-lg bg-white flex items-center justify-center p-0.5 shrink-0">
+                  <BrandIcon className="w-7 h-7" />
+                </span>
+                <span>Give<span className="text-red-400"><span>&amp;</span>Go</span></span>
               </span>
-              <p className="text-xs text-neutral-400 leading-relaxed max-w-xs">
+              <p className="text-xs text-neutral-300 leading-relaxed max-w-xs">
                 Conectando personas que desean generar cambios positivos con fundaciones y voluntariados en Bogotá D.C.
               </p>
             </div>
             
             <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-neutral-300">Plataforma</h4>
-              <ul className="space-y-2.5 text-xs text-neutral-400 font-semibold">
-                <li><Link to="/" className="hover:text-brand transition-colors">Inicio</Link></li>
-                <li><Link to="/events" className="hover:text-brand transition-colors">Ver Eventos</Link></li>
-                <li><Link to="/map" className="hover:text-brand transition-colors">Mapa de Actividades</Link></li>
-                <li><Link to="/donations" className="hover:text-brand transition-colors">Realizar Donación</Link></li>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-200">Plataforma</h2>
+              <ul className="space-y-2.5 text-xs text-neutral-300 font-semibold">
+                <li><Link to="/" className="hover:text-red-400 transition-colors">Inicio</Link></li>
+                <li><Link to="/events" className="hover:text-red-400 transition-colors">Ver Eventos</Link></li>
+                <li><Link to="/map" className="hover:text-red-400 transition-colors">Mapa de Actividades</Link></li>
+                <li><Link to="/donations" className="hover:text-red-400 transition-colors">Realizar Donación</Link></li>
               </ul>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-neutral-300">Comunidad</h4>
-              <ul className="space-y-2.5 text-xs text-neutral-400 font-semibold">
-                <li><Link to="/register?role=vol" className="hover:text-brand transition-colors">Voluntarios</Link></li>
-                <li><Link to="/register?role=org" className="hover:text-brand transition-colors">Organizaciones</Link></li>
-                <li><Link to="/register?role=ben" className="hover:text-brand transition-colors">Beneficiarios</Link></li>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-200">Comunidad</h2>
+              <ul className="space-y-2.5 text-xs text-neutral-300 font-semibold">
+                <li><Link to="/register?role=vol" className="hover:text-red-400 transition-colors">Voluntarios</Link></li>
+                <li><Link to="/register?role=org" className="hover:text-red-400 transition-colors">Organizaciones</Link></li>
+                <li><Link to="/register?role=ben" className="hover:text-red-400 transition-colors">Beneficiarios</Link></li>
               </ul>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-neutral-300">Contacto</h4>
-              <p className="text-xs text-neutral-400">Email: <a href="mailto:soporte@giveandgo.com" className="hover:text-brand transition-colors">soporte@giveandgo.com</a></p>
-              <p className="text-xs text-neutral-400 mt-1">Teléfono: +57 300 123 4567</p>
-              <p className="text-xs text-neutral-400">Dirección: Kennedy, Bogotá, Colombia</p>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-200">Contacto</h2>
+              <p className="text-xs text-neutral-300">Email: <a href="mailto:soportegiveandgo@gmail.com" className="hover:text-red-400 transition-colors">soportegiveandgo@gmail.com</a></p>
+              <p className="text-xs text-neutral-300">Dirección: Kennedy, Bogotá, Colombia</p>
             </div>
           </div>
           
-          <div className="border-t border-neutral-800 mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-neutral-500 font-semibold gap-4">
+          <div className="border-t border-neutral-800 mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-neutral-300 font-semibold gap-4">
             <p>&copy; {new Date().getFullYear()} Give&amp;Go. Todos los derechos reservados.</p>
-            <div className="flex space-x-6 text-[11px]">
-              <a href="#" className="hover:text-neutral-300 transition-colors">Términos</a>
-              <a href="#" className="hover:text-neutral-300 transition-colors">Privacidad</a>
-              <a href="#" className="hover:text-neutral-300 transition-colors">Soporte</a>
+            <div className="flex space-x-6 text-xs">
+              <Link to="/events" className="hover:text-white transition-colors">Eventos</Link>
+              <Link to="/map" className="hover:text-white transition-colors">Mapa</Link>
+              <a href="mailto:soportegiveandgo@gmail.com" className="hover:text-white transition-colors">Soporte</a>
             </div>
           </div>
         </div>
       </footer>
+      <ApkDownloadModal open={isApkModalOpen} onClose={() => setIsApkModalOpen(false)} />
     </div>
   );
 };

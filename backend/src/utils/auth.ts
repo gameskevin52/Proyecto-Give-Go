@@ -1,5 +1,4 @@
-//GENERA O VERIFICA JWT
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_give_and_go_2026';

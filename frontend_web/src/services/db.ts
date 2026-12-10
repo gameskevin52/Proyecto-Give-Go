@@ -30,7 +30,13 @@ async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise
     ...options.headers,
   };
 
-  const response = await fetch(endpoint, {
+  const configuredBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  const resolvedUrl =
+    configuredBase && configuredBase !== '/api' && endpoint.startsWith('/api')
+      ? `${configuredBase}${endpoint.slice(4)}`
+      : endpoint;
+
+  const response = await fetch(resolvedUrl, {
     ...options,
     headers,
   });

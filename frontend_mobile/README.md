@@ -1,27 +1,3 @@
-<<<<<<< HEAD:frontend_mob/README.md
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
-
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/92dcbf76-d5d4-488a-a884-7270e8730b46
-
-## Run Locally
-
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
-
-
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
-=======
 # Give&Go — Frontend Mobile (React Native + Expo)
 
 Aplicación móvil oficial de **Give&Go** desarrollada con **React Native** y **Expo**, estructurada estrictamente bajo la arquitectura modular por features con separación completa de vistas, controladores, estilos, modelos y servicios.
@@ -80,38 +56,37 @@ frontend_mobile/
 │       └── app/                # Estado global de la aplicación
 │
 ├── App.tsx                     # Componente raíz con AuthProvider
-├── app.json                    # Manifiesto de Expo
-├── package.json                # Dependencias móviles
+├── app.json                    # Manifiesto Expo SDK 52 (owner: gameskevin52) + permisos GPS
+├── eas.json                    # Perfiles EAS Build (preview APK -> https://giveandgoco.netlify.app/api)
+├── package.json                # Dependencias móviles y script build:apk
 ├── tsconfig.json               # Configuración TypeScript
 └── README.md
 ```
 
-## Como Ejecutar en Expo Go y Conectar con XAMPP
+## Conexión a Producción y Compilación de APK (Expo EAS)
 
-### 1. Iniciar el Backend con MySQL / XAMPP
-Asegúrate de que Apache y MySQL estén iniciados en el panel de control de **XAMPP**, y luego inicia el backend del proyecto:
+### 1. Generar el APK Android Conectado a Producción
+Por defecto, `app.json` (`owner: "gameskevin52"`) y `eas.json` (`preview` / `production`) apuntan automáticamente a la API desplegada en **Netlify**: `https://giveandgoco.netlify.app/api`.
+
 ```bash
-npm run dev
+cd frontend_mobile
+npm install
+npm install -g eas-cli
+eas login               # Iniciar sesión con la cuenta gameskevin52
+npm run build:apk       # Ejecuta: eas build --platform android --profile preview
 ```
 
-### 2. Iniciar Expo para la Aplicación Móvil
-Abre una terminal en la carpeta `frontend_mobile` (o desde la raíz con `cd frontend_mobile`) y ejecuta:
+### 2. Pruebas Rápidas con Expo Go
 ```bash
-npm run start
+cd frontend_mobile
+npx expo start --clear
 ```
-*(O ejecuta `npx expo start` dentro de `frontend_mobile`)*.
+1. Descarga **Expo Go** desde Google Play Store (Android) o App Store (iOS).
+2. Escanea el código QR: la app se conectará directamente al backend productivo en `https://giveandgoco.netlify.app/api`.
 
-### 3. Abrir en tu Teléfono con Expo Go
-1. Descarga la aplicación **Expo Go** desde Google Play Store (Android) o App Store (iOS).
-2. Conecta tu teléfono móvil a la **misma red Wi-Fi** que tu computador.
-3. Abre la app **Expo Go** y escanea el código QR que aparece en tu terminal.
+### 3. Modo Desarrollo Local (Opcional con XAMPP / `localhost:3000`)
+Si deseas apuntar temporalmente a un servidor local en desarrollo, configura en `frontend_mobile/.env`:
+```env
+EXPO_PUBLIC_API_URL=http://<TU_IP_LAN>:3000/api
+```
 
-### Deteccion Inteligente de Conexion (XAMPP / Backend)
-El cliente HTTP (`src/config/api.ts`) detecta automáticamente el entorno de ejecución:
-- **Dispositivo Físico con Expo Go (Wi-Fi)**: Extrae automáticamente la dirección IP local de tu computador desde `Constants.expoConfig.hostUri` (ej: `http://192.168.1.X:3000/api`), conectándose directamente a tu servidor local y base de datos XAMPP sin necesidad de configuración manual.
-- **Emulador Android Studio**: Se conecta automáticamente a `http://10.0.2.2:3000/api`.
-- **Simulador iOS**: Se conecta automáticamente a `http://localhost:3000/api`.
-- **Modo Web / Preview**: Se conecta a `${window.location.origin}/api`.
-- **Personalización Manual**: Si deseas especificar una URL personalizada, puedes definir `EXPO_PUBLIC_API_URL=http://TU_IP:3000/api` en tu archivo `.env`.
-
->>>>>>> main:frontend_mobile/README.md

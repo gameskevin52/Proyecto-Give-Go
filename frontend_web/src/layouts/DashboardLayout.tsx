@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Button, Badge } from '../components/UI';
+import { BrandIcon } from '../components/BrandLogo';
 import { 
   Heart, 
   Calendar, 
@@ -169,9 +170,9 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       >
         {/* Brand & Collapse Toggle */}
         <div className="h-20 flex items-center justify-between px-5 border-b border-neutral-100 bg-white shrink-0">
-          <Link to="/" className="flex items-center gap-2 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-red-500 flex items-center justify-center text-white font-black text-lg shadow-sm shrink-0">
-              ❤️
+          <Link to="/" className="flex items-center gap-2.5 overflow-hidden">
+            <div className="w-10 h-10 rounded-xl bg-white border border-neutral-200 flex items-center justify-center shadow-xs shrink-0 p-1">
+              <BrandIcon className="w-full h-full" />
             </div>
             {!isCollapsed && (
               <span className="text-xl font-black text-neutral-950 tracking-tight transition-opacity duration-200">
@@ -262,7 +263,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
           <aside className="relative flex flex-col w-72 bg-white text-neutral-900 border-r border-neutral-200 h-full z-10 shadow-2xl">
             <div className="h-16 flex items-center justify-between px-5 border-b border-neutral-200">
               <span className="text-sm font-black uppercase tracking-wider text-neutral-950 flex items-center gap-2">
-                <span className="text-brand">❤️</span> Give&amp;Go
+                <BrandIcon className="w-6 h-6" /> Give&amp;Go
               </span>
               <button onClick={() => setIsMobileOpen(false)} className="p-1.5 rounded-xl hover:bg-neutral-100 text-neutral-500">
                 <X className="w-5 h-5" />

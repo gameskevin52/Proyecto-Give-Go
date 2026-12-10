@@ -31,20 +31,25 @@ database/
 └── README.md
 ```
 
-## Instrucciones de Instalación en MySQL / phpMyAdmin / XAMPP
+## Producción en la Nube (TiDB Cloud Serverless)
+
+El entorno productivo de **Give&Go** (`https://giveandgoco.netlify.app`) persiste sus datos en **TiDB Cloud Serverless** (puerto `4000`, `DB_SSL=true`, base `giveandgo_v2` con 21 tablas base + tabla `password_resets` auto-creada por `backend/src/config/db.ts` y 5 vistas SQL).
+
+Para migrar el esquema completo y datos semilla (`database/giveandgo_full_xampp.sql`) desde la raíz del proyecto:
+```bash
+# Validación previa sin escritura
+npm run db:migrate -- --dry-run
+
+# Migración real hacia TiDB Cloud Serverless (:4000 TLS)
+npm run db:migrate
+```
+
+## Instrucciones de Instalación Local (MySQL / phpMyAdmin / XAMPP)
 
 1. Iniciar el servicio **MySQL** en XAMPP o Docker.
-2. Abrir **phpMyAdmin** (`http://localhost/phpmyadmin`) o conectarse por consola:
+2. Abrir **phpMyAdmin** (`http://localhost/phpmyadmin`) e importar `database/giveandgo_full_xampp.sql`, o conectarse por consola:
    ```bash
-   mysql -u root -p
-   ```
-3. Ejecutar el esquema consolidado:
-   ```sql
-   SOURCE database/schema/giveandgo_schema.sql;
-   ```
-4. Poblar los datos de prueba y catálogo inicial:
-   ```sql
-   SOURCE database/seeds/initial_seeds.sql;
+   mysql -u root -p < database/giveandgo_full_xampp.sql
    ```
 
 ## Credenciales por Defecto (Entorno de Desarrollo)

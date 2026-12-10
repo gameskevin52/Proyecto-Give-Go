@@ -1,52 +1,47 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { DashboardLayout } from '../layouts/DashboardLayout';
 import { PublicLayout } from '../layouts/PublicLayout';
-
-// Páginas Públicas
 import { Home } from '../pages/Home';
-import { Events } from '../pages/Events';
-import { Donations } from '../pages/Donations';
-import { Map } from '../pages/Map';
-import { Login } from '../pages/Login';
-import { Register } from '../pages/Register';
-import { ForgotPassword } from '../pages/ForgotPassword';
-import { PublicProfile } from '../pages/PublicProfile';
-import { NotFound } from '../pages/NotFound';
+
+const DashboardLayout = lazy(() => import('../layouts/DashboardLayout').then(m => ({ default: m.DashboardLayout })));
+
+// Páginas Públicas (carga bajo demanda)
+const Events = lazy(() => import('../pages/Events').then(m => ({ default: m.Events })));
+const Donations = lazy(() => import('../pages/Donations').then(m => ({ default: m.Donations })));
+const Map = lazy(() => import('../pages/Map').then(m => ({ default: m.Map })));
+const Login = lazy(() => import('../pages/Login').then(m => ({ default: m.Login })));
+const Register = lazy(() => import('../pages/Register').then(m => ({ default: m.Register })));
+const ForgotPassword = lazy(() => import('../pages/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
+const PublicProfile = lazy(() => import('../pages/PublicProfile').then(m => ({ default: m.PublicProfile })));
+const NotFound = lazy(() => import('../pages/NotFound').then(m => ({ default: m.NotFound })));
 
 // Páginas de Administración
-import { 
-  AdminDashboard, 
-  AdminUsers, 
-  AdminOrganizations, 
-  AdminVerifications,
-  AdminEvents, 
-  AdminDonations, 
-  AdminCategories 
-} from '../pages/admin/AdminPages';
+const AdminDashboard = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminDashboard })));
+const AdminUsers = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminUsers })));
+const AdminOrganizations = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminOrganizations })));
+const AdminVerifications = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminVerifications })));
+const AdminEvents = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminEvents })));
+const AdminDonations = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminDonations })));
+const AdminCategories = lazy(() => import('../pages/admin/AdminPages').then(m => ({ default: m.AdminCategories })));
 
 // Páginas de Voluntarios
-import { 
-  VolunteerDashboard, 
-  VolunteerProfile, 
-  VolunteerEvents, 
-  VolunteerDonations 
-} from '../pages/volunteer/VolunteerPages';
+const VolunteerDashboard = lazy(() => import('../pages/volunteer/VolunteerPages').then(m => ({ default: m.VolunteerDashboard })));
+const VolunteerProfile = lazy(() => import('../pages/volunteer/VolunteerPages').then(m => ({ default: m.VolunteerProfile })));
+const VolunteerEvents = lazy(() => import('../pages/volunteer/VolunteerPages').then(m => ({ default: m.VolunteerEvents })));
+const VolunteerDonations = lazy(() => import('../pages/volunteer/VolunteerPages').then(m => ({ default: m.VolunteerDonations })));
 
 // Páginas de Beneficiarios
-import { BeneficiaryDashboard } from '../pages/beneficiary/BeneficiaryDashboard';
+const BeneficiaryDashboard = lazy(() => import('../pages/beneficiary/BeneficiaryDashboard').then(m => ({ default: m.BeneficiaryDashboard })));
 
 // Perfil Unificado
-import { Profile } from '../pages/Profile';
+const Profile = lazy(() => import('../pages/Profile').then(m => ({ default: m.Profile })));
 
 // Páginas de Organizaciones
-import { 
-  OrgDashboard, 
-  OrgEvents, 
-  OrgCampaigns, 
-  OrgVolunteers 
-} from '../pages/org/OrgPages';
+const OrgDashboard = lazy(() => import('../pages/org/OrgPages').then(m => ({ default: m.OrgDashboard })));
+const OrgEvents = lazy(() => import('../pages/org/OrgPages').then(m => ({ default: m.OrgEvents })));
+const OrgCampaigns = lazy(() => import('../pages/org/OrgPages').then(m => ({ default: m.OrgCampaigns })));
+const OrgVolunteers = lazy(() => import('../pages/org/OrgPages').then(m => ({ default: m.OrgVolunteers })));
 
 // Componente para proteger las rutas privadas
 interface ProtectedRouteProps {
@@ -87,7 +82,14 @@ export const AppRoutes: React.FC = () => {
   const { user } = useAuth();
 
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen bg-[#FAFAFA]">
+          <p className="text-sm font-semibold text-neutral-700">Cargando módulo...</p>
+        </div>
+      }
+    >
+      <Routes>
       {/* RUTAS PÚBLICAS (Envueltas en PublicLayout) */}
       <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
       <Route path="/events" element={<PublicLayout><Events /></PublicLayout>} />
@@ -304,6 +306,7 @@ export const AppRoutes: React.FC = () => {
       {/* FALLBACK 404 */}
       <Route path="/404" element={<PublicLayout><NotFound /></PublicLayout>} />
       <Route path="*" element={<Navigate to="/404" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 };
