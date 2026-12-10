@@ -305,6 +305,57 @@
       "latitud": 4.6445,
       "longitud": -74.1412,
       "imagen": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=1000"
+<<<<<<< HEAD:backend/src/data/fallback_db.json
+=======
+    },
+    {
+      "id_evento": 5,
+      "nombre": "CHAMO",
+      "id_categoria": 1,
+      "descripcion": "CHAMO",
+      "direccion": "CALLE 6",
+      "fecha": "2026-07-23",
+      "cupo": 0,
+      "vacantes_voluntarios": 10,
+      "vacantes_beneficiarios": 20,
+      "ayuda_ofrecida": "CHAMO",
+      "estado": 1,
+      "organizacion_id": 4,
+      "barrio": "CHAMO",
+      "localidad": "Kennedy",
+      "ciudad": "Bogotá",
+      "departamento": "Bogotá D.C.",
+      "pais": "Colombia",
+      "punto_referencia": "",
+      "nombre_lugar": "",
+      "latitud": null,
+      "longitud": null,
+      "imagen": ""
+    },
+    {
+      "id_evento": 6,
+      "nombre": "jjdjjdjddjdjdjjjdjdjdjdjd",
+      "id_categoria": 4,
+      "descripcion": "jdvjsvsuvivherivlkjnbsvhdvsd<nñvlvshlv<sjbvskb<",
+      "direccion": "cra hhddjkd 50",
+      "fecha": "2026-08-30T09:00:00",
+      "cupo": 20,
+      "vacantes_voluntarios": 10,
+      "vacantes_beneficiarios": 10,
+      "ayuda_ofrecida": "fbderhjbl<sdvbsdlvjblskvbslvkdbhvls<vb<s",
+      "estado": 1,
+      "organizacion_id": 1,
+      "barrio": "Kenedy",
+      "localidad": "Kennedy",
+      "ciudad": "Bogotá",
+      "departamento": "Bogotá D.C.",
+      "pais": "Colombia",
+      "punto_referencia": "fbaerbaerbrbearberaberberaba",
+      "nombre_lugar": "zngfnzgfnznzdgngdzndgndgnzd",
+      "latitud": null,
+      "longitud": null,
+      "imagen": ""
+>>>>>>> Nicolay_cajamarca:frontend_web/backend/src/data/fallback_db.json
     }
   ],
   "tabla_postulaciones": [
@@ -484,6 +535,7 @@
     },
     {
       "id_audit": 10,
+<<<<<<< HEAD:backend/src/data/fallback_db.json
       "fecha": "2026-11-22T23:55:10.279Z",
       "accion": "Actualizó los datos del usuario: Juan Gómez (Beneficiario).",
       "id_usuario": 1,
@@ -694,6 +746,10 @@
       "id_audit": 36,
       "fecha": "2026-11-23T01:41:10.196Z",
       "accion": "Eliminó la cuenta de usuario: QA RBAC (Rol: Voluntario).",
+=======
+      "fecha": "2026-08-19T03:22:00.404Z",
+      "accion": "Creó el evento solidario: \"jjdjjdjddjdjdjjjdjdjdjdjd\".",
+>>>>>>> Nicolay_cajamarca:frontend_web/backend/src/data/fallback_db.json
       "id_usuario": 1,
       "nombre_usuario": "Administrador General",
       "rol_usuario": "Admin"
